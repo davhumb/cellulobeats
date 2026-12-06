@@ -240,7 +240,7 @@ function renderInstruments(){
  $('#instruments').innerHTML=names.map((n,i)=>`<div class="instrument" style="--accent:${colors[i]}"><h3>${n}</h3><select id="sample-${n}"><option value="">${n} SAMPLE</option></select><div class="knobs">
  ${['volume','pitch','decay'].map((p,j)=>`<div class="control"><label>${['VOL','PITCH','DECAY'][j]}</label><div class="knob" data-channel="${n}" data-param="${p}" data-min="${p==='pitch'?-12:0}" data-max="${p==='pitch'?12:1}" data-value="${state.channels[n][p]}"></div><span class="knob-value" id="val-${n}-${p}">${formatKnob(p,state.channels[n][p])}</span></div>`).join('')}
  </div></div>`).join('');
- document.querySelectorAll('[id^="sample-"]').forEach(sel=>sel.addEventListener('change',async()=>{let n=sel.id.slice(7),url=sel.value;state.samples[n]=url;$('#libraryStatus').textContent=`${n} : ${sel.options[sel.selectedIndex].text}`;if(url&&url!=='__demo'&&!sampleBuffers[url]){$('#libraryStatus').textContent=`Chargement du sample ${sel.options[sel.selectedIndex].text}…`;let buf=await fetchSample(url);if(buf)sampleBuffers[url]=buf;$('#libraryStatus').textContent=buf?`${n} : sample prêt.`:`${n} : sample inaccessible, synthèse de secours active.`;}}));
+ document.querySelectorAll('[id^="sample-"]').forEach(sel=>sel.addEventListener('change',async()=>{let n=sel.id.slice(7),url=sel.value;state.samples[n]=url;$('#libraryStatus').textContent=`${n} : ${sel.options[sel.selectedIndex].text}`;if(url&&url!=='__demo'&&!sampleBuffers[url]){$('#libraryStatus').textContent=`Chargement du sample ${sel.options[sel.selectedIndex].text}…`;let buf=await fetchSample(url);if(buf)sampleBuffers[url]=buf;$('#libraryStatus').textContent=buf?`${n} : sample prêt.`:`${n} : sample inaccessible, synthèse de secours active.`;}scheduleSave();saveSampleCatalog();}));
 }
 function formatKnob(p,v){return p==='pitch'?(v>0?'+':'')+Math.round(v)+' st':Math.round(v*100)+'%';}
 function knobSet(el,v){
@@ -338,9 +338,22 @@ function synth(n,when,velocity=1){
 }
 const sampleBuffers={};
 async function fetchSample(url){try{let r=await fetch(url);if(!r.ok)throw Error(r.status);let b=await r.arrayBuffer();return await audio().decodeAudioData(b);}catch(e){console.warn('Sample failed',url,e);return null;}}
+function saveSampleCatalog(){
+ const catalog={manifest:$('#manifestUrl').value.trim(),items:{}};
+ names.forEach(n=>{catalog.items[n]=[...$('#sample-'+n).options].filter(o=>o.value&&o.value!=='__demo').map(o=>({url:o.value,name:o.textContent}));});
+ try{localStorage.setItem('celluloid_sample_catalog',JSON.stringify(catalog));}catch(e){console.warn('Sample catalog storage full',e);}
+}
+function restoreSampleCatalog(){
+ try{const c=JSON.parse(localStorage.getItem('celluloid_sample_catalog')||'null');if(!c||!c.items)return;
+ names.forEach(n=>{const sel=$('#sample-'+n);for(const item of c.items[n]||[]){if(!item.url||[...sel.options].some(o=>o.value===item.url))continue;const o=document.createElement('option');o.value=item.url;o.textContent=item.name||n+' SAMPLE';sel.appendChild(o);}if(state.samples[n]&&[...sel.options].some(o=>o.value===state.samples[n]))sel.value=state.samples[n];});
+ }catch(e){console.warn('Cached sample catalog unavailable',e);}
+}
 function fillSamples(n,items){
- let sel=$('#sample-'+n);sel.innerHTML=`<option value="">${n} SAMPLE</option><option value="__demo">BUILT-IN SYNTH</option>`;
- items.forEach((item,i)=>{let o=document.createElement('option');o.value=item.url;o.textContent=item.name||`${n} ${String(i+1).padStart(2,'0')}`;sel.appendChild(o);});
+ let sel=$('#sample-'+n),selected=sel.value||state.samples[n]||'';
+ if(!sel.options.length)sel.innerHTML=`<option value="">${n} SAMPLE</option><option value="__demo">BUILT-IN SYNTH</option>`;
+ const seen=new Set([...sel.options].map(o=>o.value));
+ items.forEach((item,i)=>{if(!item.url||seen.has(item.url))return;let o=document.createElement('option');o.value=item.url;o.textContent=item.name||`${n} ${String(i+1).padStart(2,'0')}`;sel.appendChild(o);seen.add(item.url);});
+ if(selected&&[...sel.options].some(o=>o.value===selected))sel.value=selected;
 }
 async function loadManifest(){
  let url=$('#manifestUrl').value.trim();if(!url){$('#libraryStatus').textContent='Ajoute l’URL raw du fichier sounds/library.json.';return;}
@@ -354,9 +367,10 @@ async function loadManifest(){
    let items=list.map((x,j)=>{let path=typeof x==='string'?x:(x.path||x.url||x.file);let name=typeof x==='string'?instrument+' '+String(j+1).padStart(2,'0'):(x.name||instrument+' '+String(j+1).padStart(2,'0'));return {name,url:new URL(path,root).href};});
    fillSamples(instrument,items);total+=items.length;
   }
+  const manifestParts=new URL(url).pathname.split('/').filter(Boolean),repoOwner=manifestParts[0],repoName=manifestParts[1],repoBranch=manifestParts[2],soundsPath=manifestParts.slice(3,-1).join('/');
   async function addFolder(folder,instrument){
    try{
-    let api='https://api.github.com/repos/davhumb/aiguille/contents/sounds/'+encodeURIComponent(folder)+'?ref=main&per_page=1000';
+    let api='https://api.github.com/repos/'+repoOwner+'/'+repoName+'/contents/'+soundsPath+'/'+encodeURIComponent(folder)+'?ref='+encodeURIComponent(repoBranch)+'&per_page=1000';
     let r=await fetch(api,{cache:'no-store'});if(!r.ok)return 0;let files=await r.json();let audioFiles=files.filter(x=>x.type==='file'&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.name));
     let sel=$('#sample-'+instrument);let seen=new Set([...sel.options].map(o=>o.value));let count=0;
     for(const file of audioFiles){let src=file.download_url;if(!src||seen.has(src))continue;let o=document.createElement('option');o.value=src;o.textContent=instrument+' '+String(sel.options.length-1).padStart(2,'0');sel.appendChild(o);seen.add(src);count++;}
@@ -371,7 +385,7 @@ async function loadManifest(){
   total+=await addFolder('percu','PERCU');
   total+=await addFolder('perçus','PERCU');
   total+=await addFolder('rolls','ROLLS');
-  $('#libraryStatus').textContent='Bibliothèque Aiguille chargée : '+total+' samples disponibles.';
+  names.forEach(n=>{const sel=$('#sample-'+n),wanted=state.samples[n];if(wanted&&[...sel.options].some(o=>o.value===wanted))sel.value=wanted;state.samples[n]=sel.value||state.samples[n]||'';});saveSampleCatalog();scheduleSave();$('#libraryStatus').textContent='Bibliothèque chargée : '+total+' samples disponibles.';
  }catch(e){$('#libraryStatus').textContent='Erreur de chargement : vérifie URL, JSON et accès public GitHub.';}
 }
 $('#loadLibrary').onclick=loadManifest;
@@ -477,7 +491,7 @@ function buildProducerModel(m,mode){
 function applyProducerModel(m){const p=buildProducerModel(m,$('#variationMode').value);Object.assign(state.patterns,JSON.parse(JSON.stringify(p.patterns)));Object.assign(state.channels,p.channels);state.fx={...state.fx,...p.fx};state.song=[...p.song];state.tempo=p.tempo;state.swing=p.swing;state.master=p.master;names.forEach(n=>updateChannelFx(n));updateMasterFx();buildSoundLab();document.querySelectorAll('.knob').forEach(el=>{const n=el.dataset.channel,k=el.dataset.param,v=n?state.channels[n][k]:state[k];if(v!==undefined)knobSet(el,v);});switchPattern('A');renderSong();$('#producerNote').textContent=p.name+' · '+p.description+' · '+$('#variationMode').selectedOptions[0].text+' · A/B/C/D';$('#displayState').textContent='MODEL LOADED · '+p.name.toUpperCase();scheduleSave();}
 S.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+m.n;$('#producerSelect').appendChild(o);});$('#producerSelect').onchange=()=>{const m=S[+$('#producerSelect').value];if(m)applyProducerModel(m);};
 
-loadSaved();makeTracks();renderInstruments();setupKnobs();renderSong();buildSoundLab();
+loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
