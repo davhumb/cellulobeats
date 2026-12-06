@@ -1,0 +1,19 @@
+{
+  "name": "Celluloïd Beats",
+  "short_name": "Celluloïd Beats",
+  "description": "Retro beat laboratory",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#171612",
+  "theme_color": "#087b80",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
