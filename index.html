@@ -476,7 +476,7 @@ async function exportSongWav(){
   exportProcessor.onaudioprocess=e=>{const l=new Float32Array(e.inputBuffer.getChannelData(0)),r=new Float32Array(e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):e.inputBuffer.getChannelData(0));exportChunks.push([l,r]);};
   fxNodes.masterOut.connect(exportProcessor);exportProcessor.connect(exportMute);exportMute.connect(ctx.destination);
   state.exporting=true;state.exportFinishTimer=null;state.exportPreviousLoop=previousLoop;state.songMode=true;state.songIndex=0;state.songRepeatRemaining=normalizeSongItem(state.song[0]).repeats;state.songLoop=false;switchPattern(songPattern(state.song[0]));button.textContent='EXPORT EN COURS…';$('#exportStatus').textContent='Lecture de la song complète · une seule fois';play();
- }catch(e){console.error(e);state.exporting=false;button.disabled=false;button.textContent='⬇ EXPORT WAV';$('#exportStatus').textContent='Impossible de préparer l’export.';if(exportProcessor)exportProcessor.disconnect();if(exportMute)exportMute.disconnect();exportProcessor=null;exportMute=null;}
+ }catch(e){console.error(e);state.exporting=false;if(state.exportPreviousLoop!==undefined){state.songLoop=state.exportPreviousLoop;$('#loopSong').textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';$('#loopSong').classList.toggle('active',state.songLoop);$('#loopSong').setAttribute('aria-pressed',String(state.songLoop));delete state.exportPreviousLoop;}button.disabled=false;button.textContent='⬇ EXPORT WAV';$('#exportStatus').textContent='Impossible de préparer l’export.';if(exportProcessor)exportProcessor.disconnect();if(exportMute)exportMute.disconnect();exportProcessor=null;exportMute=null;}
 }
 $('#exportWav').onclick=exportSongWav;
 
