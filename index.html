@@ -385,7 +385,7 @@ async function loadManifest(){
   total+=await addFolder('percu','PERCU');
   total+=await addFolder('perçus','PERCU');
   total+=await addFolder('rolls','ROLLS');
-  names.forEach(n=>{const sel=$('#sample-'+n),wanted=state.samples[n];if(wanted&&[...sel.options].some(o=>o.value===wanted))sel.value=wanted;state.samples[n]=sel.value||state.samples[n]||'';});saveSampleCatalog();scheduleSave();$('#libraryStatus').textContent='Bibliothèque chargée : '+total+' samples disponibles.';
+  names.forEach(n=>{const sel=$('#sample-'+n),wanted=state.samples[n];if(wanted&&[...sel.options].some(o=>o.value===wanted))sel.value=wanted;state.samples[n]=sel.value||state.samples[n]||'';});saveSampleCatalog();scheduleSave();for(const n of names){const selected=state.samples[n];if(selected&&selected!=='__demo'&&!sampleBuffers[selected]){const buf=await fetchSample(selected);if(buf)sampleBuffers[selected]=buf;}}$('#libraryStatus').textContent='Bibliothèque chargée : '+total+' samples disponibles.';
  }catch(e){$('#libraryStatus').textContent='Erreur de chargement : vérifie URL, JSON et accès public GitHub.';}
 }
 $('#loadLibrary').onclick=loadManifest;
