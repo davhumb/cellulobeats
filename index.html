@@ -368,23 +368,34 @@ async function loadManifest(){
    fillSamples(instrument,items);total+=items.length;
   }
   const manifestParts=new URL(url).pathname.split('/').filter(Boolean),repoOwner=manifestParts[0],repoName=manifestParts[1],repoBranch=manifestParts[2],soundsPath=manifestParts.slice(3,-1).join('/');
-  async function addFolder(folder,instrument){
-   try{
-    let api='https://api.github.com/repos/'+repoOwner+'/'+repoName+'/contents/'+soundsPath+'/'+encodeURIComponent(folder)+'?ref='+encodeURIComponent(repoBranch)+'&per_page=1000';
-    let r=await fetch(api,{cache:'no-store'});if(!r.ok)return 0;let files=await r.json();let audioFiles=files.filter(x=>x.type==='file'&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.name));
-    let sel=$('#sample-'+instrument);let seen=new Set([...sel.options].map(o=>o.value));let count=0;
-    for(const file of audioFiles){let src=file.download_url;if(!src||seen.has(src))continue;let o=document.createElement('option');o.value=src;o.textContent=instrument+' '+String(sel.options.length-1).padStart(2,'0');sel.appendChild(o);seen.add(src);count++;}
-    return count;
-   }catch(e){return 0;}
+  // Scan the complete Git tree in one request instead of the Contents API.
+  try{
+   const treeUrl='https://api.github.com/repos/'+repoOwner+'/'+repoName+'/git/trees/'+encodeURIComponent(repoBranch)+'?recursive=1';
+   const treeRes=await fetch(treeUrl,{cache:'no-store'});
+   if(!treeRes.ok)throw Error('Git tree HTTP '+treeRes.status);
+   const treeData=await treeRes.json();
+   if(treeData.truncated)throw Error('Git tree truncated');
+   const folderMap=[['kicks','KICK'],['snares','SNARE'],['hats','HATS'],['hihats','HATS'],['claps','PERCU'],['percu','PERCU'],['perçus','PERCU'],['rolls','ROLLS']];
+   const seenByInstrument={};
+   names.forEach(n=>seenByInstrument[n]=new Set([...$('#sample-'+n).options].map(o=>o.value)));
+   const addedByInstrument={};
+   for(const [folder,instrument] of folderMap){
+    const prefix=soundsPath+'/'+folder+'/';
+    const files=(treeData.tree||[]).filter(x=>x.type==='blob'&&x.path.startsWith(prefix)&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.path));
+    for(const file of files){
+     const src='https://raw.githubusercontent.com/'+repoOwner+'/'+repoName+'/'+repoBranch+'/'+file.path;
+     if(seenByInstrument[instrument].has(src))continue;
+     const sel=$('#sample-'+instrument),o=document.createElement('option');
+     o.value=src;o.textContent=file.path.split('/').pop();sel.appendChild(o);
+     seenByInstrument[instrument].add(src);
+     addedByInstrument[instrument]=(addedByInstrument[instrument]||0)+1;
+     total++;
+    }
+   }
+   console.info('Celluloïd sample scan',addedByInstrument,'tree entries:',(treeData.tree||[]).length);
+  }catch(scanError){
+   console.warn('Complete sample scan failed; manifest samples remain available.',scanError);
   }
-  // library.json is a curated list; scan folders as well to include newly uploaded samples.
-  total+=await addFolder('kicks','KICK');
-  total+=await addFolder('snares','SNARE');
-  total+=await addFolder('hats','HATS');
-  total+=await addFolder('claps','PERCU');
-  total+=await addFolder('percu','PERCU');
-  total+=await addFolder('perçus','PERCU');
-  total+=await addFolder('rolls','ROLLS');
   names.forEach(n=>{const sel=$('#sample-'+n),wanted=state.samples[n];if(wanted&&[...sel.options].some(o=>o.value===wanted))sel.value=wanted;state.samples[n]=sel.value||state.samples[n]||'';});saveSampleCatalog();scheduleSave();for(const n of names){const selected=state.samples[n];if(selected&&selected!=='__demo'&&!sampleBuffers[selected]){const buf=await fetchSample(selected);if(buf)sampleBuffers[selected]=buf;}}$('#libraryStatus').textContent='Bibliothèque chargée : '+total+' samples disponibles.';
  }catch(e){$('#libraryStatus').textContent='Erreur de chargement : vérifie URL, JSON et accès public GitHub.';}
 }
