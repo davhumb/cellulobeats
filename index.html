@@ -103,6 +103,26 @@ input[type=range]{accent-color:#d68a43;width:100%}
  .producer-list{grid-template-columns:repeat(2,minmax(0,1fr))}
  .module{padding:8px}.control{min-width:43px}
 }
+
+/* Sliding sound laboratory */
+#soundLabBackdrop{position:fixed;inset:0;background:#080806aa;z-index:90;opacity:0;pointer-events:none;transition:opacity .28s}
+#soundLabBackdrop.open{opacity:1;pointer-events:auto}
+#soundLab{position:fixed;z-index:91;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:#242119;border-left:3px solid #b68b4e;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#e5d5b6}
+#soundLab.open{transform:translateX(0)}
+#soundLab .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #76684f;padding-bottom:12px;margin-bottom:14px}
+#soundLab h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#e5c27e}
+#soundLab .lab-close{font-size:20px;padding:4px 11px}
+#soundLab .lab-section{border:1px solid #61563f;background:#191813;padding:12px;margin:12px 0}
+#soundLab .lab-section h3{font:700 12px 'DM Mono',monospace;color:#d4a45e;letter-spacing:1.5px;margin:0 0 12px}
+#soundLab .lab-track{padding:10px 0;border-top:1px dashed #504936}
+#soundLab .lab-track:first-of-type{border-top:0}
+#soundLab .lab-track strong{font:700 12px 'DM Mono',monospace;display:block;margin-bottom:8px}
+#soundLab label.lab-control{display:grid;grid-template-columns:78px 1fr 48px;align-items:center;gap:8px;font:10px 'DM Mono',monospace;color:#c5b795;margin:8px 0}
+#soundLab input[type=range]{width:100%;accent-color:#c58d4c}
+#soundLab output{font:10px 'DM Mono',monospace;text-align:right;color:#e9c27d}
+#soundLab .lab-foot{font:10px 'DM Mono',monospace;color:#988b70;line-height:1.5;margin-top:12px}
+@media(max-width:600px){#soundLab{padding:14px 12px 24px}#soundLab label.lab-control{grid-template-columns:65px 1fr 42px;gap:5px}}
+
 </style>
 </head>
 <body>
@@ -111,7 +131,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <div class="brand"><div class="logo"></div><h1>CELLULOÏD DRUMS<small>RHYTHM LABORATORY · MODEL 1976</small></h1></div>
  <div class="header-right">
   <div class="display"><strong id="displayPattern">PATTERN A</strong><span id="displayState">STANDBY</span></div>
-  <button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
+  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
  </div>
 </header>
 
@@ -176,14 +196,25 @@ input[type=range]{accent-color:#d68a43;width:100%}
 </div>
 <footer><span>CS / 76 — ANALOG RHYTHM UNIT</span><span>BUILT FOR DUSTY BREAKS & HARD DRUMS</span><span id="saveState">MEMORY READY</span></footer>
 </div>
+
+<div id="soundLabBackdrop"></div>
+<aside id="soundLab" aria-hidden="true">
+ <div class="lab-head"><div><h2>▣ SOUND LAB</h2><div class="note">TONE / DYNAMICS / SPACE</div></div><button class="lab-close" id="soundLabClose" aria-label="Close">×</button></div>
+ <div class="lab-section"><h3>MASTER FX — GLOBAL</h3>
+  <label class="lab-control"><span>DELAY</span><input id="fxDelay" type="range" min="0" max="0.65" step="0.01"><output id="fxDelayVal"></output></label>
+  <label class="lab-control"><span>REVERB</span><input id="fxReverb" type="range" min="0" max="0.7" step="0.01"><output id="fxReverbVal"></output></label>
+ </div>
+ <div class="lab-section"><h3>CHANNEL SHAPING</h3><div id="labChannels"></div></div>
+ <p class="lab-foot">Les réglages sont mémorisés avec SAVE. Le filtre et le drive agissent sur les samples comme sur les sons synthétiques. Le delay et la reverb travaillent sur le bus master.</p>
+</aside>
 <script>
 const names=['KICK','SNARE','HATS','PERCU','ROLLS'];
 const colors=['#d87942','#d6b45e','#9fb875','#c28c57','#9dbb83'];
 const categories=['kicks','snares','hihats','claps','rolls'];
-const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songIndex:0,localURLs:[]};
+const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songIndex:0,localURLs:[]};
 const defaults={KICK:[0,8],SNARE:[4,12],HATS:[0,2,4,6,8,10,12,14],PERCU:[],ROLLS:[]};
 ['A','B','C','D'].forEach((p,i)=>{state.patterns[p]={};names.forEach(n=>state.patterns[p][n]=(defaults[n]||[]).map(x=>x));});
-names.forEach((n,i)=>state.channels[n]={volume:n==='HATS'?.55:.8,pitch:0,decay:.65});
+names.forEach((n,i)=>state.channels[n]={volume:n==='HATS'?.55:.8,pitch:0,decay:.65,filter:18000,drive:.08,pan:0});
 const $=s=>document.querySelector(s);
 function makeTracks(){
  $('#tracks').innerHTML=names.map((n,i)=>`<div class="track" data-track="${n}"><div class="track-label" style="--track:${colors[i]}"><i></i>${n}</div>${Array.from({length:16},(_,s)=>`<button class="step ${n==='ROLLS'?'roll':''}" data-step="${s}" aria-label="${n} step ${s+1}"></button>`).join('')}</div>`).join('');
@@ -215,6 +246,17 @@ function setupKnobs(){
   el.addEventListener('wheel',e=>{e.preventDefault();knobSet(el,+el.dataset.value+(e.deltaY<0?1:-1)*(+el.dataset.max-(+el.dataset.min))/100);},{passive:false});
  });
 }
+
+function labRange(id,label,min,max,step,value,fmt){return '<label class="lab-control"><span>'+label+'</span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output id="'+id+'Val">'+fmt(value)+'</output></label>';}
+function buildSoundLab(){
+ $('#labChannels').innerHTML=names.map(n=>{const c=state.channels[n];return '<div class="lab-track"><strong>'+n+'</strong>'+labRange('lab-'+n+'-filter','FILTER',250,18000,50,c.filter||18000,v=>Math.round(v)+' Hz')+labRange('lab-'+n+'-drive','DRIVE',0,1,.01,c.drive||0,v=>Math.round(v*100)+'%')+labRange('lab-'+n+'-pan','PAN',-1,1,.01,c.pan||0,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C')+'</div>';}).join('');
+ const bind=(id,fn,fmt)=>{const el=$('#'+id);el.oninput=()=>{const v=+el.value;fn(v);$('#'+id+'Val').textContent=fmt(v);};};
+ names.forEach(n=>{bind('lab-'+n+'-filter',v=>state.channels[n].filter=v,v=>Math.round(v)+' Hz');bind('lab-'+n+'-drive',v=>state.channels[n].drive=v,v=>Math.round(v*100)+'%');bind('lab-'+n+'-pan',v=>state.channels[n].pan=v,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C');});
+ $('#fxDelay').value=state.fx.delay;$('#fxReverb').value=state.fx.reverb;$('#fxDelayVal').textContent=Math.round(state.fx.delay*100)+'%';$('#fxReverbVal').textContent=Math.round(state.fx.reverb*100)+'%';
+ bind('fxDelay',v=>{state.fx.delay=v;updateMasterFx();},v=>Math.round(v*100)+'%');bind('fxReverb',v=>{state.fx.reverb=v;updateMasterFx();},v=>Math.round(v*100)+'%');
+}
+function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
+
 function switchPattern(p){state.pattern=p;renderSteps();}
 document.querySelectorAll('.pattern-btn').forEach(b=>b.onclick=()=>switchPattern(b.dataset.pattern));
 $('#copyPattern').onclick=()=>{let next=String.fromCharCode(Math.min(68,state.pattern.charCodeAt(0)+1));if(next!==state.pattern){state.patterns[next]=JSON.parse(JSON.stringify(state.patterns[state.pattern]));switchPattern(next);}};
@@ -222,9 +264,25 @@ $('#clearPattern').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n
 $('#clearAll').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=[]);renderSteps();};
 $('#allOn').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=n==='HATS'?[...Array(16).keys()]:n==='KICK'?[0,3,6,8,11,14]:n==='SNARE'?[4,12]:n==='ROLLS'?[15]:[2,7,10,14]);renderSteps();};
 $('#randomize').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=Array.from({length:16},(_,i)=>i).filter(()=>Math.random()<(n==='HATS'?.55:n==='KICK'?.22:n==='SNARE'?.13:.12)));renderSteps();};
-function audio(){if(!state.audio)state.audio=new (window.AudioContext||window.webkitAudioContext)();if(state.audio.state==='suspended')state.audio.resume();return state.audio;}
+let fxNodes=null;
+function audio(){
+ if(!state.audio){
+  const ctx=state.audio=new (window.AudioContext||window.webkitAudioContext)();
+  const input=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),delayWet=ctx.createGain(),verb=ctx.createConvolver(),verbWet=ctx.createGain();
+  delay.delayTime.value=.23;feedback.gain.value=.28;input.connect(dry);dry.connect(ctx.destination);
+  input.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(ctx.destination);
+  const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.35),ctx.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.7);}
+  verb.buffer=ir;input.connect(verb);verb.connect(verbWet);verbWet.connect(ctx.destination);
+  fxNodes={input,delay,delayWet,verbWet};updateMasterFx();
+ }
+ if(state.audio.state==='suspended')state.audio.resume();return state.audio;
+}
+function updateMasterFx(){if(!fxNodes)return;fxNodes.delayWet.gain.value=state.fx.delay;fxNodes.verbWet.gain.value=state.fx.reverb;}
+function driveCurve(amount){const n=1024,c=new Float32Array(n),k=amount*18;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=k?((1+k)*x)/(1+k*Math.abs(x)):x;}return c;}
+
 function synth(n,when,velocity=1){
- const ctx=audio(),ch=state.channels[n],gain=ctx.createGain(),out=ctx.createGain();out.gain.value=ch.volume*state.master*velocity;gain.connect(out);out.connect(ctx.destination);
+ const ctx=audio(),ch=state.channels[n],gain=ctx.createGain(),out=ctx.createGain(),tone=ctx.createBiquadFilter(),shaper=ctx.createWaveShaper(),pan=ctx.createStereoPanner();out.gain.value=ch.volume*state.master*velocity;tone.type='lowpass';tone.frequency.value=ch.filter||18000;tone.Q.value=.7;shaper.curve=driveCurve(ch.drive||0);shaper.oversample='2x';pan.pan.value=ch.pan||0;gain.connect(tone);tone.connect(shaper);shaper.connect(pan);pan.connect(out);out.connect(fxNodes.input);
  let dur=.09+ch.decay*.55;
  if(state.samples[n]&&state.samples[n]!=='__demo'){
   let buf=sampleBuffers[state.samples[n]];
@@ -298,9 +356,10 @@ function renderSong(){let line=$('#songLine');line.innerHTML=state.song.length?s
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{state.song.push(b.dataset.add);renderSong();});
 $('#clearSong').onclick=()=>{state.song=[];renderSong();};
 $('#playSong').onclick=()=>{if(!state.song.length)return;stop();state.songMode=true;state.songIndex=0;switchPattern(state.song[0]);play();};
-$('#saveBtn').onclick=()=>{localStorage.setItem('celluloid_drums_state',JSON.stringify({patterns:state.patterns,song:state.song,channels:state.channels,tempo:state.tempo,swing:state.swing,master:state.master}));$('#saveState').textContent='SAVED TO LOCAL MEMORY';};
+$('#soundLabToggle').onclick=()=>toggleSoundLab();$('#soundLabClose').onclick=()=>toggleSoundLab(false);$('#soundLabBackdrop').onclick=()=>toggleSoundLab(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSoundLab(false);});
+ $('#saveBtn').onclick=()=>{localStorage.setItem('celluloid_drums_state',JSON.stringify({patterns:state.patterns,song:state.song,channels:state.channels,tempo:state.tempo,swing:state.swing,master:state.master,fx:state.fx}));$('#saveState').textContent='SAVED TO LOCAL MEMORY';};
 $('#resetBtn').onclick=()=>{if(!confirm('Réinitialiser les patterns et les réglages ?'))return;localStorage.removeItem('celluloid_drums_state');location.reload();};
-function loadSaved(){let u=localStorage.getItem('cd_manifest');if(u)$('#manifestUrl').value=u;try{let s=JSON.parse(localStorage.getItem('celluloid_drums_state'));if(s){Object.assign(state.patterns,s.patterns||{});state.song=s.song||[];Object.assign(state.channels,s.channels||{});state.tempo=s.tempo||92;state.swing=s.swing??.08;state.master=s.master??.82;document.querySelectorAll('.knob').forEach(el=>{let n=el.dataset.channel,p=el.dataset.param;if(n&&state.channels[n])el.dataset.value=state.channels[n][p];else if(!n&&state[p]!==undefined)el.dataset.value=state[p];});} }catch(e){}}
+function loadSaved(){let u=localStorage.getItem('cd_manifest');if(u)$('#manifestUrl').value=u;try{let s=JSON.parse(localStorage.getItem('celluloid_drums_state'));if(s){Object.assign(state.patterns,s.patterns||{});state.song=s.song||[];Object.assign(state.channels,s.channels||{});state.tempo=s.tempo||92;state.swing=s.swing??.08;state.master=s.master??.82;state.fx=s.fx||{delay:.12,reverb:.16};document.querySelectorAll('.knob').forEach(el=>{let n=el.dataset.channel,p=el.dataset.param;if(n&&state.channels[n])el.dataset.value=state.channels[n][p];else if(!n&&state[p]!==undefined)el.dataset.value=state[p];});} }catch(e){}}
 const S=[
 /* Chaque fiche agit sur les six pistes, le master et les quatre patterns.
    Les valeurs restent dans les plages des contrôles réellement présents. */
@@ -348,7 +407,7 @@ function buildProducerModel(m,mode){const b=[parseModelHits(m.k),parseModelHits(
 function applyProducerModel(m){const p=buildProducerModel(m,$('#variationMode').value);Object.assign(state.patterns,JSON.parse(JSON.stringify(p.patterns)));Object.assign(state.channels,p.channels);state.song=[...p.song];state.tempo=p.tempo;state.swing=p.swing;state.master=p.master;document.querySelectorAll('.knob').forEach(el=>{const n=el.dataset.channel,k=el.dataset.param,v=n?state.channels[n][k]:state[k];if(v!==undefined)knobSet(el,v);});switchPattern('A');renderSong();$('#producerNote').textContent=p.name+' · '+p.description+' · '+$('#variationMode').selectedOptions[0].text+' · A/B/C/D';$('#displayState').textContent='MODEL LOADED · '+p.name.toUpperCase();}
 S.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+m.n;$('#producerSelect').appendChild(o);});$('#producerSelect').onchange=()=>{const m=S[+$('#producerSelect').value];if(m)applyProducerModel(m);};
 
-loadSaved();makeTracks();renderInstruments();setupKnobs();renderSong();
+loadSaved();makeTracks();renderInstruments();setupKnobs();renderSong();buildSoundLab();
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
