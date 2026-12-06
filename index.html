@@ -166,9 +166,9 @@ input[type=range]{accent-color:#d68a43;width:100%}
   <section class="module library">
    <div class="module-title">GitHub sound library <small>REMOTE SAMPLES</small></div>
    <label class="note" for="manifestUrl">URL du fichier sounds/library.json</label>
-   <input id="manifestUrl" type="url" placeholder="https://raw.githubusercontent.com/USER/REPO/main/sounds/library.json" style="width:100%;margin:5px 0;background:#191813;color:#e2d2b1;border:1px solid #76684f;padding:8px;border-radius:3px;font:9px 'DM Mono'">
-   <div class="library-row"><button id="loadLibrary" class="primary">LOAD LIBRARY</button><button id="demoSounds">DEMO TONES</button></div>
-   <p class="note">Le manifeste JSON contient les chemins des samples. Les noms affichés sont générés par catégorie (Kick 01, Snare 01…). Tu peux aussi charger des fichiers audio depuis ton appareil.</p>
+   <input id="manifestUrl" type="url" value="https://raw.githubusercontent.com/davhumb/aiguille/main/sounds/library.json" placeholder="https://raw.githubusercontent.com/USER/REPO/main/sounds/library.json" style="width:100%;margin:5px 0;background:#191813;color:#e2d2b1;border:1px solid #76684f;padding:8px;border-radius:3px;font:9px 'DM Mono'">
+   <div class="library-row"><button id="loadLibrary" class="primary">↻ REFRESH SOUNDS</button><button id="demoSounds">DEMO TONES</button></div>
+   <p class="note">Les sons restent dans leurs dossiers d’origine sur Aiguille. Ils sont chargés à la demande quand tu les sélectionnes. Tu peux aussi importer tes propres fichiers.</p>
    <input type="file" id="localFiles" accept="audio/*" multiple style="display:none">
    <div class="library-row"><button id="browseLocal">＋ IMPORT LOCAL SAMPLES</button></div>
   </section>
@@ -179,7 +179,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
 <script>
 const names=['KICK','SNARE','HATS','PERCU','ROLLS'];
 const colors=['#d87942','#d6b45e','#9fb875','#c28c57','#9dbb83'];
-const categories=['kicks','snares','hats','percussion','rolls'];
+const categories=['kicks','snares','hihats','claps','rolls'];
 const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songIndex:0,localURLs:[]};
 const defaults={KICK:[0,8],SNARE:[4,12],HATS:[0,2,4,6,8,10,12,14],PERCU:[],ROLLS:[]};
 ['A','B','C','D'].forEach((p,i)=>{state.patterns[p]={};names.forEach(n=>state.patterns[p][n]=(defaults[n]||[]).map(x=>x));});
@@ -254,9 +254,27 @@ async function loadManifest(){
  let url=$('#manifestUrl').value.trim();if(!url){$('#libraryStatus').textContent='Ajoute l’URL raw du fichier sounds/library.json.';return;}
  localStorage.setItem('cd_manifest',url);$('#libraryStatus').textContent='Chargement de la bibliothèque…';
  try{
-  let res=await fetch(url);if(!res.ok)throw Error('HTTP '+res.status);let data=await res.json();let root=new URL('.',url);
-  categories.forEach((cat,i)=>{let list=data[cat]||data.samples?.[cat]||[];let n=names[i];let items=list.map((x,j)=>{let path=typeof x==='string'?x:(x.path||x.url||x.file);let name=typeof x==='string'?`${n} ${String(j+1).padStart(2,'0')}`:(x.name||`${n} ${String(j+1).padStart(2,'0')}`);return {name,url:new URL(path,root).href};});fillSamples(n,items);});
-  $('#libraryStatus').textContent='Bibliothèque chargée. Sélectionne un sample dans chaque canal.';
+  let res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);let data=await res.json();let root=new URL('../',url);
+  const map=[['KICK','kicks'],['SNARE','snares'],['HATS','hihats'],['PERCU','claps']];
+  let total=0;
+  for(const [instrument,cat] of map){
+   let list=data[cat]||data.samples?.[cat]||[];
+   let items=list.map((x,j)=>{let path=typeof x==='string'?x:(x.path||x.url||x.file);let name=typeof x==='string'?instrument+' '+String(j+1).padStart(2,'0'):(x.name||instrument+' '+String(j+1).padStart(2,'0'));return {name,url:new URL(path,root).href};});
+   fillSamples(instrument,items);total+=items.length;
+  }
+  async function addFolder(folder,instrument){
+   try{
+    let api='https://api.github.com/repos/davhumb/aiguille/contents/sounds/'+encodeURIComponent(folder);
+    let r=await fetch(api,{cache:'no-store'});if(!r.ok)return 0;let files=await r.json();let audioFiles=files.filter(x=>x.type==='file'&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.name));
+    let sel=$('#sample-'+instrument);let seen=new Set([...sel.options].map(o=>o.value));let count=0;
+    for(const file of audioFiles){let src=file.download_url;if(!src||seen.has(src))continue;let o=document.createElement('option');o.value=src;o.textContent=instrument+' '+String(sel.options.length-1).padStart(2,'0');sel.appendChild(o);seen.add(src);count++;}
+    return count;
+   }catch(e){return 0;}
+  }
+  total+=await addFolder('percu','PERCU');
+  total+=await addFolder('perçus','PERCU');
+  total+=await addFolder('rolls','ROLLS');
+  $('#libraryStatus').textContent='Bibliothèque Aiguille chargée : '+total+' samples disponibles.';
  }catch(e){$('#libraryStatus').textContent='Erreur de chargement : vérifie URL, JSON et accès public GitHub.';}
 }
 $('#loadLibrary').onclick=loadManifest;
@@ -313,5 +331,7 @@ const presetPatterns=producers.map((name,i)=>({name,patterns:makePreset(i),song:
 producers.forEach((n,i)=>{let o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+n;$('#producerSelect').appendChild(o);});
 $('#producerSelect').onchange=()=>{let i=+$('#producerSelect').value;if(!Number.isFinite(i)||!presetPatterns[i])return;let p=presetPatterns[i];Object.assign(state.patterns,JSON.parse(JSON.stringify(p.patterns)));state.song=[...p.song];switchPattern('A');renderSong();$('#displayState').textContent='BLUEPRINT '+String(i+1).padStart(2,'0');};
 loadSaved();makeTracks();renderInstruments();setupKnobs();renderSong();
+const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
+loadManifest();
 </script>
 </body></html>
