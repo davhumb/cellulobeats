@@ -444,25 +444,25 @@ function makeModelPatterns(m,b){
  const A=b.map(cloneHits),B=b.map(cloneHits),C=b.map(cloneHits),D=b.map(cloneHits);
  const add=(arr,step,vel,extra={})=>addModelHit(arr,step,vel,extra);
  const funk=['funk','cleanfunk','anthem','darkfunk','dense'].includes(m.vibe),odd=['broken','abstract','electro','industrial','quirky'].includes(m.vibe),sparse=['minimaldark','dark','ritual','dusty','dry','softjazz'].includes(m.vibe);
- add(B[0],funk?10.12:odd?5.12:13.12,.28);if(B[3].length)add(B[3],funk?15.12:odd?7.12:11.12,.2);if(!B[4].length&&['funk','quirky','dense','broken'].includes(m.vibe))add(B[4],12,.22);
- C[0]=C[0].filter(h=>h.step<8||h.velocity>.72);C[1]=C[1].filter(h=>h.step===4||h.step===12);C[3]=C[3].filter(h=>h.step%4===2||h.velocity>.7);C[2]=C[2].filter(h=>h.velocity>.42);C[4]=C[4].filter(h=>h.velocity>.48);C[5]=[];
+ add(B[0],funk?10.12:odd?5.12:13.12,.28);if(B[3].length)add(B[3],funk?15.12:odd?7.12:11.12,.2);
+ C[0]=C[0].filter(h=>h.step<8||h.velocity>.72);C[1]=C[1].filter(h=>h.step===4||h.step===12);C[3]=C[3].filter(h=>h.step%4===2||h.velocity>.7);C[2]=C[2].filter(h=>h.velocity>.42);C[2]=[];C[4]=[];C[5]=[];
  add(D[0],funk?13.12:odd?14.12:10.12,.3);add(D[1],15.12,.28);if(!sparse)add(D[2],14,.24);if(!sparse&&B[3].length)add(D[3],15.12,.22);
- if(['funk','dense','anthem','cinematic','quirky','industrial','electro'].includes(m.vibe))add(D[4],7.12,.28);if(['anthem','dense','industrial','electro','quirky','broken'].includes(m.vibe))add(D[5],15,.22,{roll:2});
+ 
  return [A,B,C,D];
 }
 function buildProducerModel(m,mode){
- const b=[parseModelHits(m.k),parseModelHits(m.sn),parseModelHits(m.c),parseModelHits(m.h),parseModelHits(m.p),parseModelHits(m.roll)];
+ const b=[parseModelHits(m.k),parseModelHits(m.sn),[],parseModelHits(m.h),[],[]];
  b[0].push(...parseModelHits(m.g).map(x=>({...x,ghost:true})));
  const p=makeModelPatterns(m,b),cv=x=>({KICK:cloneHits(x[0]),SNARE:cloneHits(x[1]),HATS:cloneHits(x[3]),PERCU:cloneHits(x[2]).concat(cloneHits(x[4])).sort((a,b)=>a.step-b.step),ROLLS:cloneHits(x[5])});
- const patterns={A:cv(p[0]),B:cv(p[1]),C:cv(p[2]),D:cv(p[3])},vibe=m.vibe||'dry';
+ const patterns={A:cv(p[0]),B:cv(p[1]),C:cv(p[2]),D:cv(p[3])},vibe=m.vibe||'dry';for(const pat of Object.values(patterns)){pat.PERCU=[];pat.ROLLS=[];}
  const profiles={dry:[.05,.02,.015,0,16000,12,1],soul:[.1,.04,.12,.025,14500,11,1],jazz:[.04,.025,.1,.02,15500,12,1],softjazz:[.025,.015,.14,.015,15000,12,1],funk:[.13,.05,.045,.01,13500,10,1],cleanfunk:[.08,.025,.025,0,17000,12,1],dark:[.24,.18,.16,.04,9000,9,2],darkfunk:[.2,.13,.12,.025,10500,9,2],broken:[.18,.24,.09,.02,11500,8,3],quirky:[.12,.16,.13,.08,12500,9,2],industrial:[.38,.24,.05,.02,12000,7,3],electro:[.2,.2,.04,.03,15000,8,2],dusty:[.16,.18,.13,.025,10500,8,2],minimaldark:[.12,.1,.12,.03,9500,10,1],cinematic:[.1,.06,.2,.04,13500,11,1],anthem:[.16,.04,.08,.015,15000,11,1],dense:[.24,.16,.07,.03,12500,8,2],ritual:[.22,.16,.18,.04,9500,8,2],precise:[.06,.025,.02,0,17000,12,1],break:[.15,.07,.045,.01,14500,10,1],abstract:[.17,.2,.1,.05,12500,8,2]};
  const [drive,crush,reverb,delay,filter,bits,rate]=profiles[vibe]||profiles.dry;
  const channels={};for(const n of names)channels[n]={...channelDefaults[n]};
  for(const n of names){const c=channels[n];c.filter=filter;c.drive=drive;c.crush=crush;c.bits=bits;c.rate=rate;c.reverb=reverb*(n==='HATS'?1.15:1);c.delay=delay*(n==='SNARE'?1.35:1);c.resonance=n==='SNARE'?.55:n==='KICK'?.18:.28;c.swing=n==='HATS'?.025:0;c.retard=n==='SNARE'?.018:0;c.human=['broken','quirky'].includes(vibe)?.06:.025;}
  if(m.n==='RZA'){Object.assign(channels.KICK,{filter:8200,drive:.24,crush:.16,bits:9,rate:2,decay:.58});Object.assign(channels.SNARE,{filter:10800,drive:.22,crush:.12,bits:9,reverb:.1,retard:.012});Object.assign(channels.HATS,{filter:9200,crush:.14,bits:9,rate:2,volume:.42});}
  if(['J Dilla','Madlib','MF DOOM'].includes(m.n)){channels.KICK.retard=-.012;channels.SNARE.retard=.022;channels.HATS.swing=.045;channels.KICK.human=.055;channels.SNARE.human=.045;}
- const qm={KICK:0,SNARE:1,HATS:3,ROLLS:5};for(const [n,t] of Object.entries(qm))for(const [ti,pi,v] of m.q||[]){if(ti!==t)continue;if(pi===3)channels[n].volume=v;if(pi===4)channels[n].pitch=(v-.5)*24;if(pi===1)channels[n].decay=v;}
- const pv=(m.q||[]).filter(([t,p])=>(t===2||t===4)&&p===3).map(x=>x[2]);if(pv.length)channels.PERCU.volume=pv.reduce((x,y)=>x+y,0)/pv.length;
+ const qm={KICK:0,SNARE:1,HATS:3};for(const [n,t] of Object.entries(qm))for(const [ti,pi,v] of m.q||[]){if(ti!==t)continue;if(pi===3)channels[n].volume=v;if(pi===4)channels[n].pitch=(v-.5)*24;if(pi===1)channels[n].decay=v;}
+ 
  const mm=new Map(m.m||[]),fx={...state.fx,filter,dist:drive*.55,crush:crush*.55,bits:Math.min(16,bits+2),rate,delay:delay*.7,reverb:reverb*.7,feedback:.22,comp:['industrial','dense'].includes(vibe)?.88:.62,resonance:['dark','ritual'].includes(vibe)?1.8:.35,human:['broken','quirky'].includes(vibe)?.04:.012,gravity:['anthem','dense'].includes(vibe)?.55:.18};
  const o={patterns,song:(m.song||[0,0,1,0,2,3,0]).map(i=>'ABCD'[i]),tempo:m.b,swing:m.s,master:mm.has(0)?mm.get(0):.8,channels,fx,description:m.d,name:m.n};
  if(mode!=='fidèle'){const r=(a,b)=>a+Math.random()*(b-a),cl=(v,a,b)=>Math.max(a,Math.min(b,v));Object.values(o.patterns).forEach(p=>Object.values(p).forEach(l=>l.forEach(x=>{x.velocity=cl(x.velocity*r(.94,1.06),.08,1);})));if(mode==='mutant'){o.tempo=cl(Math.round(o.tempo+r(-3,4)),65,140);o.swing=cl(o.swing+r(-.025,.025),0,.32);Object.values(o.patterns).forEach(p=>{p.KICK.forEach(x=>{if(Math.random()<.1)x.step=cl(x.step+r(-.12,.12),0,15.95)});p.HATS.forEach(x=>{if(Math.random()<.12)x.velocity=cl(x.velocity*r(.7,1.18),.08,1)});if(Math.random()<.28)addModelHit(Math.random()<.65?p.KICK:p.HATS,Math.floor(r(1,16)),r(.2,.42));});}}
