@@ -130,7 +130,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <div class="brand"><div class="logo"></div><h1>CELLULOÏD DRUMS<small>RHYTHM LABORATORY · MODEL 1976</small></h1></div>
  <div class="header-right">
   <div class="display"><strong id="displayPattern">PATTERN A</strong><span id="displayState">STANDBY</span></div>
-  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
+  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
  </div>
 </header>
 
@@ -463,26 +463,48 @@ function finishWavExport(){
   a.href=url;a.download='Celluloid_'+model+'_'+Math.round(state.tempo)+'BPM.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   $('#exportStatus').textContent='WAV prêt · '+Math.round(wav.size/1024/1024*10)/10+' MB';
  }catch(e){console.error(e);$('#exportStatus').textContent='Erreur pendant la création du WAV.';}
- exportProcessor=null;exportMute=null;exportChunks=[];state.exporting=false;state.exportFinishTimer=null;$('#exportWav').disabled=false;$('#exportWav').textContent='⬇ EXPORT WAV';
+ exportProcessor=null;exportMute=null;exportChunks=[];state.exporting=false;state.exportFinishTimer=null;if(state.exportPreviousLoop!==undefined){state.songLoop=state.exportPreviousLoop;$('#loopSong').textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';$('#loopSong').classList.toggle('active',state.songLoop);$('#loopSong').setAttribute('aria-pressed',String(state.songLoop));delete state.exportPreviousLoop;}$('#exportWav').disabled=false;$('#exportWav').textContent='⬇ EXPORT WAV';
 }
 async function exportSongWav(){
  if(state.exporting)return;
  if(!state.song.length){$('#exportStatus').textContent='Ajoute une séquence dans SONG avant l’export.';return;}
- const button=$('#exportWav');button.disabled=true;button.textContent='PRÉPARATION…';$('#exportStatus').textContent='Chargement des sons…';
+ const button=$('#exportWav'),previousLoop=state.songLoop;button.disabled=true;button.textContent='PRÉPARATION…';$('#exportStatus').textContent='Chargement des sons…';
  try{
   for(const n of names){const url=state.samples[n];if(url&&url!=='__demo'&&!sampleBuffers[url]){const b=await fetchSample(url);if(b)sampleBuffers[url]=b;}}
   stop();const ctx=audio();await ctx.resume();
   exportChunks=[];exportProcessor=ctx.createScriptProcessor(4096,2,2);exportMute=ctx.createGain();exportMute.gain.value=0;
   exportProcessor.onaudioprocess=e=>{const l=new Float32Array(e.inputBuffer.getChannelData(0)),r=new Float32Array(e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):e.inputBuffer.getChannelData(0));exportChunks.push([l,r]);};
   fxNodes.masterOut.connect(exportProcessor);exportProcessor.connect(exportMute);exportMute.connect(ctx.destination);
-  state.exporting=true;state.exportFinishTimer=null;state.songMode=true;state.songIndex=0;state.songRepeatRemaining=normalizeSongItem(state.song[0]).repeats;state.songLoop=false;switchPattern(songPattern(state.song[0]));button.textContent='EXPORT EN COURS…';$('#exportStatus').textContent='Lecture de la song complète · une seule fois';play();
+  state.exporting=true;state.exportFinishTimer=null;state.exportPreviousLoop=previousLoop;state.songMode=true;state.songIndex=0;state.songRepeatRemaining=normalizeSongItem(state.song[0]).repeats;state.songLoop=false;switchPattern(songPattern(state.song[0]));button.textContent='EXPORT EN COURS…';$('#exportStatus').textContent='Lecture de la song complète · une seule fois';play();
  }catch(e){console.error(e);state.exporting=false;button.disabled=false;button.textContent='⬇ EXPORT WAV';$('#exportStatus').textContent='Impossible de préparer l’export.';if(exportProcessor)exportProcessor.disconnect();if(exportMute)exportMute.disconnect();exportProcessor=null;exportMute=null;}
 }
 $('#exportWav').onclick=exportSongWav;
 
 $('#loopSong').onclick=()=>{state.songLoop=!state.songLoop;$('#loopSong').textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';$('#loopSong').classList.toggle('active',state.songLoop);$('#loopSong').setAttribute('aria-pressed',String(state.songLoop));scheduleSave();};
 $('#soundLabToggle').onclick=()=>toggleSoundLab();$('#soundLabClose').onclick=()=>toggleSoundLab(false);$('#soundLabBackdrop').onclick=()=>toggleSoundLab(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSoundLab(false);});
- let saveTimer=null;function saveStateNow(){localStorage.setItem('celluloid_drums_state',JSON.stringify({patterns:state.patterns,song:state.song,channels:state.channels,tempo:state.tempo,swing:state.swing,master:state.master,fx:state.fx,songLoop:state.songLoop,samples:state.samples}));$('#saveState').textContent='AUTO-SAVED · LOCAL MEMORY';}function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(saveStateNow,250);}$('#saveBtn').onclick=()=>{clearTimeout(saveTimer);saveStateNow();$('#saveState').textContent='SAVED TO LOCAL MEMORY';};
+ let saveTimer=null;
+function projectData(){return {version:1,app:'Celluloid Beats',savedAt:new Date().toISOString(),patterns:JSON.parse(JSON.stringify(state.patterns)),song:JSON.parse(JSON.stringify(state.song)),channels:JSON.parse(JSON.stringify(state.channels)),tempo:state.tempo,swing:state.swing,master:state.master,fx:{...state.fx},songLoop:state.songLoop,samples:{...state.samples},pattern:state.pattern};}
+let history=[],historyIndex=-1,historyTimer=null,restoringHistory=false;
+function refreshHistoryButtons(){$('#undoBtn').disabled=historyIndex<=0;$('#redoBtn').disabled=historyIndex<0||historyIndex>=history.length-1;}
+function rememberHistory(){if(restoringHistory)return;const snap=JSON.stringify(projectData());if(history[historyIndex]===snap)return;history=history.slice(0,historyIndex+1);history.push(snap);if(history.length>60)history.shift();historyIndex=history.length-1;refreshHistoryButtons();}
+function restoreProjectData(d){
+ if(!d||!d.patterns)throw Error('Projet invalide');
+ restoringHistory=true;
+ state.patterns=JSON.parse(JSON.stringify(d.patterns));state.song=(d.song||[]).map(normalizeSongItem);state.channels=JSON.parse(JSON.stringify(d.channels||state.channels));state.tempo=Number(d.tempo)||92;state.swing=Number(d.swing??.08);state.master=Number(d.master??.82);state.fx={...state.fx,...(d.fx||{})};state.songLoop=!!d.songLoop;state.samples={...(d.samples||{})};state.pattern=['A','B','C','D'].includes(d.pattern)?d.pattern:'A';state.songMode=false;state.songIndex=0;state.songRepeatRemaining=1;
+ names.forEach(n=>{state.channels[n]={...channelDefaults[n],...(state.channels[n]||{})};updateChannelFx(n);const sel=$('#sample-'+n);if(sel){const v=state.samples[n]||'';if([...sel.options].some(o=>o.value===v))sel.value=v;}});
+ updateMasterFx();document.querySelectorAll('.knob').forEach(el=>{const n=el.dataset.channel,k=el.dataset.param,v=n?state.channels[n]?.[k]:state[k];if(v!==undefined)knobSet(el,v);});
+ switchPattern(state.pattern);renderSong();renderSteps();const loop=$('#loopSong');loop.textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';loop.classList.toggle('active',state.songLoop);loop.setAttribute('aria-pressed',String(state.songLoop));
+ restoringHistory=false;saveStateNow();buildSoundLab();
+}
+function undo(){if(historyIndex<=0)return;historyIndex--;restoreProjectData(JSON.parse(history[historyIndex]));refreshHistoryButtons();}
+function redo(){if(historyIndex>=history.length-1)return;historyIndex++;restoreProjectData(JSON.parse(history[historyIndex]));refreshHistoryButtons();}
+function saveStateNow(){localStorage.setItem('celluloid_drums_state',JSON.stringify({patterns:state.patterns,song:state.song,channels:state.channels,tempo:state.tempo,swing:state.swing,master:state.master,fx:state.fx,songLoop:state.songLoop,samples:state.samples}));$('#saveState').textContent='AUTO-SAVED · LOCAL MEMORY';}
+function scheduleSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>{saveStateNow();clearTimeout(historyTimer);historyTimer=setTimeout(rememberHistory,350);},250);}
+$('#saveBtn').onclick=()=>{clearTimeout(saveTimer);saveStateNow();rememberHistory();$('#saveState').textContent='SAVED TO LOCAL MEMORY';};
+$('#undoBtn').onclick=undo;$('#redoBtn').onclick=redo;
+$('#projectSaveBtn').onclick=()=>{try{const blob=new Blob([JSON.stringify(projectData(),null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Celluloid_Beat_'+Math.round(state.tempo)+'BPM.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);$('#saveState').textContent='PROJECT EXPORTED';}catch(e){console.error(e);$('#saveState').textContent='PROJECT EXPORT FAILED';}};
+$('#projectLoadBtn').onclick=()=>$('#projectFile').click();
+$('#projectFile').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.patterns||!d.channels)throw Error('Fichier non reconnu');stop();restoreProjectData(d);history=[];historyIndex=-1;rememberHistory();$('#saveState').textContent='PROJECT LOADED';}catch(err){alert('Impossible de charger ce projet : fichier JSON invalide ou incompatible.');console.error(err);}e.target.value='';};
 $('#resetBtn').onclick=()=>{if(!confirm('Réinitialiser les patterns et les réglages ?'))return;localStorage.removeItem('celluloid_drums_state');location.reload();};
 function loadSaved(){let u=localStorage.getItem('cd_manifest');if(u)$('#manifestUrl').value=u;try{let s=JSON.parse(localStorage.getItem('celluloid_drums_state'));if(s){Object.assign(state.patterns,s.patterns||{});state.song=(s.song||[]).map(normalizeSongItem);state.songLoop=!!s.songLoop;state.samples=s.samples||{};Object.assign(state.channels,s.channels||{});state.tempo=s.tempo||92;state.swing=s.swing??.08;state.master=s.master??.82;state.fx={delay:.12,reverb:.16,feedback:.28,filter:18000,resonance:0,dist:0,bits:12,rate:1,crush:0,comp:1,human:0,gravity:0,...(s.fx||{})};names.forEach(n=>state.channels[n]={...channelDefaults[n],...(s.channels?.[n]||{})});const loop=$('#loopSong');if(loop){loop.textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';loop.classList.toggle('active',state.songLoop);loop.setAttribute('aria-pressed',String(state.songLoop));}document.querySelectorAll('.knob').forEach(el=>{let n=el.dataset.channel,p=el.dataset.param;if(n&&state.channels[n])el.dataset.value=state.channels[n][p];else if(!n&&state[p]!==undefined)el.dataset.value=state[p];});} }catch(e){}}
 const S=[
@@ -558,7 +580,7 @@ function buildProducerModel(m,mode){
 function applyProducerModel(m){const p=buildProducerModel(m,$('#variationMode').value);Object.assign(state.patterns,JSON.parse(JSON.stringify(p.patterns)));Object.assign(state.channels,p.channels);state.fx={...state.fx,...p.fx};state.song=p.song.map(pattern=>({pattern,repeats:1}));state.songIndex=0;state.songRepeatRemaining=1;state.tempo=p.tempo;state.swing=p.swing;state.master=p.master;names.forEach(n=>updateChannelFx(n));updateMasterFx();buildSoundLab();document.querySelectorAll('.knob').forEach(el=>{const n=el.dataset.channel,k=el.dataset.param,v=n?state.channels[n][k]:state[k];if(v!==undefined)knobSet(el,v);});switchPattern('A');renderSong();$('#producerNote').textContent=p.name+' · '+p.description+' · '+$('#variationMode').selectedOptions[0].text+' · A/B/C/D';$('#displayState').textContent='MODEL LOADED · '+p.name.toUpperCase();scheduleSave();}
 S.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+m.n;$('#producerSelect').appendChild(o);});$('#producerSelect').onchange=()=>{const m=S[+$('#producerSelect').value];if(m)applyProducerModel(m);};
 
-loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();
+loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();rememberHistory();
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
