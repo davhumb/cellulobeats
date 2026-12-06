@@ -179,7 +179,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <section style="display:grid;gap:10px;align-content:start">
   <section class="module song">
    <div class="module-title">Song arranger <small>PATTERN CHAIN</small></div>
-   <div class="song-controls"><button data-add="A">+ A</button><button data-add="B">+ B</button><button data-add="C">+ C</button><button data-add="D">+ D</button><button id="playSong" class="primary">▶ PLAY SONG</button><button id="clearSong">CLEAR</button></div>
+   <div class="song-controls"><button data-add="A">+ A</button><button data-add="B">+ B</button><button data-add="C">+ C</button><button data-add="D">+ D</button><button id="playSong" class="primary">▶ PLAY SONG</button><button id="loopSong" aria-pressed="false" title="Répéter le morceau">↻ LOOP OFF</button><button id="clearSong">CLEAR</button></div>
    <div class="song-line" id="songLine"><span class="note">Ajoute des patterns pour construire ton morceau.</span></div>
    <p class="note">Chaque bloc correspond à une mesure de 16 pas. Touche un bloc pour le retirer.</p>
   </section>
@@ -224,7 +224,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
 const names=['KICK','SNARE','HATS','PERCU','ROLLS'];
 const colors=['#d87942','#d6b45e','#9fb875','#c28c57','#9dbb83'];
 const categories=['kicks','snares','hihats','claps','rolls'];
-const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16,feedback:.28,filter:18000,resonance:0,dist:0,bits:12,rate:1,crush:0,comp:1,human:0,gravity:0},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songIndex:0,localURLs:[]};
+const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16,feedback:.28,filter:18000,resonance:0,dist:0,bits:12,rate:1,crush:0,comp:1,human:0,gravity:0},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songLoop:false,songIndex:0,localURLs:[]};
 const defaults={KICK:[0,8],SNARE:[4,12],HATS:[0,2,4,6,8,10,12,14],PERCU:[],ROLLS:[]};
 ['A','B','C','D'].forEach((p,i)=>{state.patterns[p]={};names.forEach(n=>state.patterns[p][n]=(defaults[n]||[]).map(x=>x));});
 const channelDefaults={KICK:{volume:.82,pitch:0,decay:.55,filter:12000,resonance:.2,drive:.12,pan:0,crush:.08,bits:10,rate:1,delay:0,reverb:.02,swing:0,retard:0,human:.02},SNARE:{volume:.8,pitch:0,decay:.48,filter:14500,resonance:.45,drive:.14,pan:0,crush:.08,bits:10,rate:1,delay:.025,reverb:.08,swing:0,retard:0,human:.02},HATS:{volume:.55,pitch:0,decay:.28,filter:12500,resonance:.18,drive:.04,pan:0,crush:.04,bits:12,rate:1,delay:0,reverb:.035,swing:.025,retard:0,human:.04},PERCU:{volume:.65,pitch:0,decay:.38,filter:10000,resonance:.3,drive:.1,pan:0,crush:.1,bits:10,rate:1,delay:.015,reverb:.06,swing:.01,retard:0,human:.03},ROLLS:{volume:.55,pitch:0,decay:.3,filter:12000,resonance:.2,drive:.08,pan:0,crush:.12,bits:9,rate:2,delay:.02,reverb:.08,swing:0,retard:0,human:.04}};names.forEach(n=>state.channels[n]={...channelDefaults[n]});
@@ -381,7 +381,7 @@ function tick(){
  document.querySelectorAll('.step').forEach(b=>b.classList.toggle('playhead',+b.dataset.step===state.step));
  state.step=(state.step+1)%16;
  nextTime+=interval;
- if(state.songMode&&state.step===0){state.songIndex++;if(state.songIndex>=state.song.length){stop();return;}switchPattern(state.song[state.songIndex]);}
+ if(state.songMode&&state.step===0){state.songIndex++;if(state.songIndex>=state.song.length){if(state.songLoop&&state.song.length){state.songIndex=0;}else{stop();return;}}switchPattern(state.song[state.songIndex]);}
  $('#displayState').textContent='RUNNING';
  let delay=Math.max(5,(nextTime-ctx.currentTime)*1000-20);state.timer=setTimeout(tick,delay);
 }
@@ -393,6 +393,7 @@ function renderSong(){let line=$('#songLine');line.innerHTML=state.song.length?s
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{state.song.push(b.dataset.add);renderSong();});
 $('#clearSong').onclick=()=>{state.song=[];renderSong();};
 $('#playSong').onclick=()=>{if(!state.song.length)return;stop();state.songMode=true;state.songIndex=0;switchPattern(state.song[0]);play();};
+$('#loopSong').onclick=()=>{state.songLoop=!state.songLoop;$('#loopSong').textContent=state.songLoop?'↻ LOOP ON':'↻ LOOP OFF';$('#loopSong').classList.toggle('active',state.songLoop);$('#loopSong').setAttribute('aria-pressed',String(state.songLoop));};
 $('#soundLabToggle').onclick=()=>toggleSoundLab();$('#soundLabClose').onclick=()=>toggleSoundLab(false);$('#soundLabBackdrop').onclick=()=>toggleSoundLab(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSoundLab(false);});
  $('#saveBtn').onclick=()=>{localStorage.setItem('celluloid_drums_state',JSON.stringify({patterns:state.patterns,song:state.song,channels:state.channels,tempo:state.tempo,swing:state.swing,master:state.master,fx:state.fx}));$('#saveState').textContent='SAVED TO LOCAL MEMORY';};
 $('#resetBtn').onclick=()=>{if(!confirm('Réinitialiser les patterns et les réglages ?'))return;localStorage.removeItem('celluloid_drums_state');location.reload();};
