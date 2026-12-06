@@ -158,7 +158,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
   <label for="variationMode" class="note">VARIATION</label><select id="variationMode" style="width:100%;margin:4px 0 8px;background:#191813;color:#e2d2b1;border:1px solid #76684f;padding:8px;border-radius:3px"><option value="fidèle">FIDÈLE — modèle original</option><option value="libre">LIBRE — micro-variations</option><option value="mutant">MUTANT — transformation plus radicale</option></select><select id="producerSelect" style="width:100%;background:#191813;color:#e2d2b1;border:1px solid #76684f;padding:8px;border-radius:3px">
    <option value="">CHOOSE A BLUEPRINT…</option>
   </select>
-  <p class="note" id="producerNote">Modèles Aiguille : quatre patterns, tempo, swing et réglages de pistes.</p><p class="note">Les effets master avancés d’Aiguille ne sont pas encore présents ici.</p>
+  <p class="note" id="producerNote">Modèles Aiguille : quatre patterns, tempo, swing et réglages de pistes.</p><p class="note">Master FX et bitcrusher accessibles dans le Sound Lab.</p>
  </section>
 </div>
 
@@ -202,16 +202,25 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <div class="lab-head"><div><h2>▣ SOUND LAB</h2><div class="note">TONE / DYNAMICS / SPACE</div></div><button class="lab-close" id="soundLabClose" aria-label="Close">×</button></div>
  <div class="lab-section"><h3>MASTER FX — GLOBAL</h3>
   <label class="lab-control"><span>DELAY</span><input id="fxDelay" type="range" min="0" max="0.65" step="0.01"><output id="fxDelayVal"></output></label>
+  <label class="lab-control"><span>FEEDBACK</span><input id="fxFeedback" type="range" min="0" max="0.88" step="0.01"><output id="fxFeedbackVal"></output></label>
   <label class="lab-control"><span>REVERB</span><input id="fxReverb" type="range" min="0" max="0.7" step="0.01"><output id="fxReverbVal"></output></label>
+  <label class="lab-control"><span>FILTER</span><input id="fxFilter" type="range" min="200" max="20000" step="50"><output id="fxFilterVal"></output></label>
+  <label class="lab-control"><span>DISTORTION</span><input id="fxDist" type="range" min="0" max="1" step="0.01"><output id="fxDistVal"></output></label>
+  <label class="lab-control"><span>COMPRESS</span><input id="fxComp" type="range" min="0" max="1" step="0.01"><output id="fxCompVal"></output></label>
+ </div>
+ <div class="lab-section"><h3>MASTER BITCRUSHER</h3>
+  <label class="lab-control"><span>BIT DEPTH</span><input id="fxBits" type="range" min="4" max="16" step="1"><output id="fxBitsVal"></output></label>
+  <label class="lab-control"><span>DOWNSAMPLE</span><input id="fxRate" type="range" min="1" max="49" step="1"><output id="fxRateVal"></output></label>
+  <label class="lab-control"><span>CRUSH MIX</span><input id="fxCrush" type="range" min="0" max="1" step="0.01"><output id="fxCrushVal"></output></label>
  </div>
  <div class="lab-section"><h3>CHANNEL SHAPING</h3><div id="labChannels"></div></div>
- <p class="lab-foot">Les réglages sont mémorisés avec SAVE. Le filtre et le drive agissent sur les samples comme sur les sons synthétiques. Le delay et la reverb travaillent sur le bus master.</p>
+ <p class="lab-foot">Les réglages sont mémorisés avec SAVE. Le filtre et le drive agissent sur les samples comme sur les sons synthétiques. Le master dispose de son filtre, sa saturation, son compresseur, du delay avec feedback, de la reverb et d’un bitcrusher avec réduction de fréquence.</p>
 </aside>
 <script>
 const names=['KICK','SNARE','HATS','PERCU','ROLLS'];
 const colors=['#d87942','#d6b45e','#9fb875','#c28c57','#9dbb83'];
 const categories=['kicks','snares','hihats','claps','rolls'];
-const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songIndex:0,localURLs:[]};
+const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16,feedback:.28,filter:18000,dist:0,bits:12,rate:1,crush:0,comp:1},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songIndex:0,localURLs:[]};
 const defaults={KICK:[0,8],SNARE:[4,12],HATS:[0,2,4,6,8,10,12,14],PERCU:[],ROLLS:[]};
 ['A','B','C','D'].forEach((p,i)=>{state.patterns[p]={};names.forEach(n=>state.patterns[p][n]=(defaults[n]||[]).map(x=>x));});
 names.forEach((n,i)=>state.channels[n]={volume:n==='HATS'?.55:.8,pitch:0,decay:.65,filter:18000,drive:.08,pan:0});
@@ -252,8 +261,18 @@ function buildSoundLab(){
  $('#labChannels').innerHTML=names.map(n=>{const c=state.channels[n];return '<div class="lab-track"><strong>'+n+'</strong>'+labRange('lab-'+n+'-filter','FILTER',250,18000,50,c.filter||18000,v=>Math.round(v)+' Hz')+labRange('lab-'+n+'-drive','DRIVE',0,1,.01,c.drive||0,v=>Math.round(v*100)+'%')+labRange('lab-'+n+'-pan','PAN',-1,1,.01,c.pan||0,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C')+'</div>';}).join('');
  const bind=(id,fn,fmt)=>{const el=$('#'+id);el.oninput=()=>{const v=+el.value;fn(v);$('#'+id+'Val').textContent=fmt(v);};};
  names.forEach(n=>{bind('lab-'+n+'-filter',v=>state.channels[n].filter=v,v=>Math.round(v)+' Hz');bind('lab-'+n+'-drive',v=>state.channels[n].drive=v,v=>Math.round(v*100)+'%');bind('lab-'+n+'-pan',v=>state.channels[n].pan=v,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C');});
- $('#fxDelay').value=state.fx.delay;$('#fxReverb').value=state.fx.reverb;$('#fxDelayVal').textContent=Math.round(state.fx.delay*100)+'%';$('#fxReverbVal').textContent=Math.round(state.fx.reverb*100)+'%';
- bind('fxDelay',v=>{state.fx.delay=v;updateMasterFx();},v=>Math.round(v*100)+'%');bind('fxReverb',v=>{state.fx.reverb=v;updateMasterFx();},v=>Math.round(v*100)+'%');
+ const masterControls=[
+  ['fxDelay','delay',0,.65,.01,v=>Math.round(v*100)+'%'],
+  ['fxFeedback','feedback',0,.88,.01,v=>Math.round(v*100)+'%'],
+  ['fxReverb','reverb',0,.7,.01,v=>Math.round(v*100)+'%'],
+  ['fxFilter','filter',200,20000,50,v=>Math.round(v)+' Hz'],
+  ['fxDist','dist',0,1,.01,v=>Math.round(v*100)+'%'],
+  ['fxComp','comp',0,1,.01,v=>Math.round(v*100)+'%'],
+  ['fxBits','bits',4,16,1,v=>Math.round(v)+' bit'],
+  ['fxRate','rate',1,49,1,v=>v===1?'OFF':'1/'+Math.round(v)],
+  ['fxCrush','crush',0,1,.01,v=>Math.round(v*100)+'%']
+ ];
+ masterControls.forEach(([id,key,min,max,step,fmt])=>{const el=$('#'+id);el.value=state.fx[key]??({delay:.12,feedback:.28,reverb:.16,filter:18000,dist:0,comp:1,bits:12,rate:1,crush:0}[key]);$('#'+id+'Val').textContent=fmt(+el.value);bind(id,v=>{state.fx[key]=v;updateMasterFx();},fmt);});
 }
 function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
 
@@ -269,17 +288,38 @@ function audio(){
  if(!state.audio){
   const ctx=state.audio=new (window.AudioContext||window.webkitAudioContext)();
   const input=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),delayWet=ctx.createGain(),verb=ctx.createConvolver(),verbWet=ctx.createGain();
-  delay.delayTime.value=.23;feedback.gain.value=.28;input.connect(dry);dry.connect(ctx.destination);
-  input.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(ctx.destination);
-  const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.35),ctx.sampleRate);
+  const masterFilter=ctx.createBiquadFilter(),masterDrive=ctx.createWaveShaper(),masterComp=ctx.createDynamicsCompressor(),crusher=ctx.createScriptProcessor(1024,2,2),masterOut=ctx.createGain();
+  delay.delayTime.value=.23;input.connect(dry);dry.connect(masterFilter);
+  input.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(masterFilter);
+  const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.7);}
-  verb.buffer=ir;input.connect(verb);verb.connect(verbWet);verbWet.connect(ctx.destination);
-  fxNodes={input,delay,delayWet,verbWet};updateMasterFx();
+  verb.buffer=ir;input.connect(verb);verb.connect(verbWet);verbWet.connect(masterFilter);
+  masterFilter.type='lowpass';masterFilter.connect(masterDrive);masterDrive.connect(masterComp);masterComp.connect(crusher);crusher.connect(masterOut);masterOut.connect(ctx.destination);
+  let holdL=0,holdR=0,phaseL=0,phaseR=0;
+  crusher.onaudioprocess=e=>{
+   const mix=state.fx.crush||0,bits=state.fx.bits||12,levels=Math.pow(2,bits-1),rate=state.fx.rate||1;
+   for(let c=0;c<e.outputBuffer.numberOfChannels;c++){
+    const src=e.inputBuffer.getChannelData(c),dst=e.outputBuffer.getChannelData(c);
+    let held=c===0?holdL:holdR,phase=c===0?phaseL:phaseR;
+    for(let i=0;i<src.length;i++){if(phase%rate===0)held=Math.round(src[i]*levels)/levels;dst[i]=src[i]*(1-mix)+held*mix;phase++;}
+    if(c===0){holdL=held;phaseL=phase;}else{holdR=held;phaseR=phase;}
+   }
+  };
+  fxNodes={input,delay,feedback,delayWet,verbWet,masterFilter,masterDrive,masterComp,masterOut};
+  updateMasterFx();
  }
  if(state.audio.state==='suspended')state.audio.resume();return state.audio;
 }
-function updateMasterFx(){if(!fxNodes)return;fxNodes.delayWet.gain.value=state.fx.delay;fxNodes.verbWet.gain.value=state.fx.reverb;}
-function driveCurve(amount){const n=1024,c=new Float32Array(n),k=amount*18;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=k?((1+k)*x)/(1+k*Math.abs(x)):x;}return c;}
+function updateMasterFx(){
+ if(!fxNodes)return;
+ const f=state.fx;
+ fxNodes.delayWet.gain.value=f.delay||0;fxNodes.feedback.gain.value=f.feedback??.28;fxNodes.verbWet.gain.value=f.reverb||0;
+ fxNodes.masterFilter.frequency.setTargetAtTime(f.filter||18000,state.audio.currentTime,.025);
+ fxNodes.masterDrive.curve=driveCurve(f.dist||0);fxNodes.masterDrive.oversample='4x';
+ fxNodes.masterComp.threshold.value=-24+(f.comp??1)*22;fxNodes.masterComp.knee.value=12;
+ fxNodes.masterComp.ratio.value=1+(f.comp??1)*7;fxNodes.masterComp.attack.value=.008;fxNodes.masterComp.release.value=.16;
+}
+function driveCurve(amount){const n=1024,c=new Float32Array(n),k=amount*24;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=k?Math.tanh(x*(1+k))/Math.tanh(1+k):x;}return c;}
 
 function synth(n,when,velocity=1){
  const ctx=audio(),ch=state.channels[n],gain=ctx.createGain(),out=ctx.createGain(),tone=ctx.createBiquadFilter(),shaper=ctx.createWaveShaper(),pan=ctx.createStereoPanner();out.gain.value=ch.volume*state.master*velocity;tone.type='lowpass';tone.frequency.value=ch.filter||18000;tone.Q.value=.7;shaper.curve=driveCurve(ch.drive||0);shaper.oversample='2x';pan.pan.value=ch.pan||0;gain.connect(tone);tone.connect(shaper);shaper.connect(pan);pan.connect(out);out.connect(fxNodes.input);
@@ -359,7 +399,7 @@ $('#playSong').onclick=()=>{if(!state.song.length)return;stop();state.songMode=t
 $('#soundLabToggle').onclick=()=>toggleSoundLab();$('#soundLabClose').onclick=()=>toggleSoundLab(false);$('#soundLabBackdrop').onclick=()=>toggleSoundLab(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSoundLab(false);});
  $('#saveBtn').onclick=()=>{localStorage.setItem('celluloid_drums_state',JSON.stringify({patterns:state.patterns,song:state.song,channels:state.channels,tempo:state.tempo,swing:state.swing,master:state.master,fx:state.fx}));$('#saveState').textContent='SAVED TO LOCAL MEMORY';};
 $('#resetBtn').onclick=()=>{if(!confirm('Réinitialiser les patterns et les réglages ?'))return;localStorage.removeItem('celluloid_drums_state');location.reload();};
-function loadSaved(){let u=localStorage.getItem('cd_manifest');if(u)$('#manifestUrl').value=u;try{let s=JSON.parse(localStorage.getItem('celluloid_drums_state'));if(s){Object.assign(state.patterns,s.patterns||{});state.song=s.song||[];Object.assign(state.channels,s.channels||{});state.tempo=s.tempo||92;state.swing=s.swing??.08;state.master=s.master??.82;state.fx=s.fx||{delay:.12,reverb:.16};document.querySelectorAll('.knob').forEach(el=>{let n=el.dataset.channel,p=el.dataset.param;if(n&&state.channels[n])el.dataset.value=state.channels[n][p];else if(!n&&state[p]!==undefined)el.dataset.value=state[p];});} }catch(e){}}
+function loadSaved(){let u=localStorage.getItem('cd_manifest');if(u)$('#manifestUrl').value=u;try{let s=JSON.parse(localStorage.getItem('celluloid_drums_state'));if(s){Object.assign(state.patterns,s.patterns||{});state.song=s.song||[];Object.assign(state.channels,s.channels||{});state.tempo=s.tempo||92;state.swing=s.swing??.08;state.master=s.master??.82;state.fx={delay:.12,reverb:.16,feedback:.28,filter:18000,dist:0,bits:12,rate:1,crush:0,comp:1,...(s.fx||{})};document.querySelectorAll('.knob').forEach(el=>{let n=el.dataset.channel,p=el.dataset.param;if(n&&state.channels[n])el.dataset.value=state.channels[n][p];else if(!n&&state[p]!==undefined)el.dataset.value=state[p];});} }catch(e){}}
 const S=[
 /* Chaque fiche agit sur les six pistes, le master et les quatre patterns.
    Les valeurs restent dans les plages des contrôles réellement présents. */
