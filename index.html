@@ -287,10 +287,10 @@ function audio(){
   const input=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),delayWet=ctx.createGain(),verb=ctx.createConvolver(),verbWet=ctx.createGain();
   const masterFilter=ctx.createBiquadFilter(),masterDrive=ctx.createWaveShaper(),masterComp=ctx.createDynamicsCompressor(),crusher=ctx.createScriptProcessor(1024,2,2),masterOut=ctx.createGain();
   delay.delayTime.value=.23;input.connect(dry);dry.connect(masterFilter);
-  input.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(masterFilter);
+  const masterDelaySend=ctx.createGain(),masterVerbSend=ctx.createGain();input.connect(masterDelaySend);masterDelaySend.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(masterFilter);
   const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.7);}
-  verb.buffer=ir;input.connect(verb);verb.connect(verbWet);verbWet.connect(masterFilter);
+  verb.buffer=ir;masterVerbSend.connect(verb);verb.connect(verbWet);verbWet.connect(masterFilter);
   masterFilter.type='lowpass';masterOut.gain.value=state.master;masterFilter.connect(masterDrive);masterDrive.connect(masterComp);masterComp.connect(crusher);crusher.connect(masterOut);masterOut.connect(ctx.destination);
   let holdL=0,holdR=0,phaseL=0,phaseR=0;
   crusher.onaudioprocess=e=>{
@@ -302,7 +302,7 @@ function audio(){
     if(c===0){holdL=held;phaseL=phase;}else{holdR=held;phaseR=phase;}
    }
   };
-  fxNodes={input,delay,feedback,delayWet,verb,verbWet,masterFilter,masterDrive,masterComp,masterOut};
+  fxNodes={input,delay,feedback,delayWet,masterDelaySend,verb,verbWet,masterVerbSend,masterFilter,masterDrive,masterComp,masterOut};
   names.forEach(n=>makeChannelBus(ctx,n));updateMasterFx();
  }
  if(state.audio.state==='suspended')state.audio.resume();return state.audio;
@@ -310,7 +310,7 @@ function audio(){
 function updateMasterFx(){
  if(!fxNodes)return;
  const f=state.fx;
- fxNodes.delayWet.gain.value=f.delay||0;fxNodes.feedback.gain.value=f.feedback??.28;fxNodes.verbWet.gain.value=f.reverb||0;fxNodes.delay.delayTime.setTargetAtTime(.12+(f.gravity||0)*.22,state.audio.currentTime,.03);
+ fxNodes.delayWet.gain.value=1;fxNodes.masterDelaySend.gain.value=f.delay||0;fxNodes.feedback.gain.value=f.feedback??.28;fxNodes.verbWet.gain.value=1;fxNodes.masterVerbSend.gain.value=f.reverb||0;fxNodes.delay.delayTime.setTargetAtTime(.12+(f.gravity||0)*.22,state.audio.currentTime,.03);
  fxNodes.masterFilter.frequency.setTargetAtTime(f.filter||18000,state.audio.currentTime,.025);fxNodes.masterFilter.Q.setTargetAtTime(f.resonance||0,state.audio.currentTime,.025);fxNodes.masterOut.gain.setTargetAtTime(state.master,state.audio.currentTime,.02);
  fxNodes.masterDrive.curve=driveCurve(f.dist||0);fxNodes.masterDrive.oversample='4x';
  fxNodes.masterComp.threshold.value=-24+(f.comp??1)*22;fxNodes.masterComp.knee.value=12;
