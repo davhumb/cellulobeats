@@ -355,13 +355,18 @@ async function loadManifest(){
   }
   async function addFolder(folder,instrument){
    try{
-    let api='https://api.github.com/repos/davhumb/aiguille/contents/sounds/'+encodeURIComponent(folder);
+    let api='https://api.github.com/repos/davhumb/aiguille/contents/sounds/'+encodeURIComponent(folder)+'?ref=main&per_page=1000';
     let r=await fetch(api,{cache:'no-store'});if(!r.ok)return 0;let files=await r.json();let audioFiles=files.filter(x=>x.type==='file'&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.name));
     let sel=$('#sample-'+instrument);let seen=new Set([...sel.options].map(o=>o.value));let count=0;
     for(const file of audioFiles){let src=file.download_url;if(!src||seen.has(src))continue;let o=document.createElement('option');o.value=src;o.textContent=instrument+' '+String(sel.options.length-1).padStart(2,'0');sel.appendChild(o);seen.add(src);count++;}
     return count;
    }catch(e){return 0;}
   }
+  // library.json is a curated list; scan folders as well to include newly uploaded samples.
+  total+=await addFolder('kicks','KICK');
+  total+=await addFolder('snares','SNARE');
+  total+=await addFolder('hats','HATS');
+  total+=await addFolder('claps','PERCU');
   total+=await addFolder('percu','PERCU');
   total+=await addFolder('perçus','PERCU');
   total+=await addFolder('rolls','ROLLS');
