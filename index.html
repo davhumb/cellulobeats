@@ -466,13 +466,29 @@ function buildFill(style){
 function buildSignatureFill(){
  const name=$('#producerSelect').selectedOptions[0]?.textContent||'';
  const model=name.replace(/^\\d+ · /,'').trim();
+ // Fills volontairement sobres : ils prolongent le groove du pattern,
+ // ils ne cherchent pas à remplir chaque subdivision.
  const profiles={
-  'J Dilla':{KICK:[[10.5,.34],[14.5,.42]],SNARE:[[11.5,.24],[13.5,.36],[15.2,.46]],HATS:[[9,.2],[10,.28],[11,.18],[12,.34],[13,.2],[14,.3],[15,.24]],ROLLS:[]},
-  'RZA':{KICK:[[12,.82]],SNARE:[[10,.24],[14,.92]],HATS:[[14,.18]],ROLLS:[[15,.36,2]]},
-  'MF DOOM':{KICK:[[11.5,.42],[14.25,.34]],SNARE:[[9,.28],[10.75,.48],[13.25,.3],[15.2,.58]],HATS:[[8,.24],[9,.16],[11,.28],[12,.18],[14,.32]],ROLLS:[[15,.32,3]]},
-  'Madlib':{KICK:[[12,.42],[15.2,.3]],SNARE:[[9.5,.3],[11.25,.42],[12.5,.56],[14.5,.34]],HATS:[[8,.2],[9,.34],[10,.16],[12,.28],[13,.18],[15,.26]],ROLLS:[[14.5,.3,3]]},
-  'DJ Premier':{KICK:[[12,.58]],SNARE:[[10,.28],[12,.9],[14,.72],[15.2,.52]],HATS:[],ROLLS:[[15,.46,4]]},
-  'The Bomb Squad':{KICK:[[10,.38],[12,.72],[14,.62]],SNARE:[[8,.38],[9,.28],[10,.52],[11,.32],[12,.94],[13,.44],[14,.78],[15.2,.62]],HATS:[[8,.22],[9,.34],[10,.24],[11,.38],[12,.3],[13,.42],[14,.28],[15,.46]],ROLLS:[[15,.52,5]]}
+  'RZA':{
+   // Peu de kicks, caisse claire dédoublée en fin de mesure, puis de l'air.
+   KICK:[[11.5,.52],[14.25,.34]],
+   SNARE:[[10.5,.28],[13.5,.78],[14.25,.42],[14.75,.22]],
+   HATS:[[12.5,.16]],ROLLS:[]
+  },
+  'MF DOOM':{
+   // Sensation jouée à la main : attaques décalées, snares empilées,
+   // petites irrégularités, mais aucune rafale continue.
+   KICK:[[9.5,.34],[12.25,.52],[14.5,.28]],
+   SNARE:[[10.75,.22],[12.5,.62],[14.125,.34],[14.75,.58]],
+   HATS:[[8.5,.16],[10.25,.22],[12.75,.14],[15,.18]],ROLLS:[]
+  },
+  'Q-Tip':{
+   // Swing souple et jazz : peu d'événements, réponses légères,
+   // deux petites notes de caisse claire pour relancer sans précipiter.
+   KICK:[[9.5,.38],[12.25,.48]],
+   SNARE:[[10.75,.2],[12.75,.46],[14.25,.34],[14.75,.22]],
+   HATS:[[8.5,.16],[10.5,.2],[12.5,.15],[14.5,.18]],ROLLS:[]
+  }
  };
  const p=profiles[model]||profiles['MF DOOM'];
  const out={KICK:[],SNARE:[],HATS:[],PERCU:[],ROLLS:[]};
