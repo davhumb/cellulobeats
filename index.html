@@ -140,6 +140,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
 .fill-note{font-size:10px;color:var(--muted);line-height:1.5;margin:10px 0 0}
 @media(max-width:600px){.fill-controls{display:grid;grid-template-columns:1fr 1fr}.fill-controls select{grid-column:1/-1;width:100%}.fill-controls button{width:100%}}
 
+.pattern-btn.pending{outline:2px dashed #e2b35d;outline-offset:2px;}
 </style>
 </head>
 <body>
@@ -321,7 +322,7 @@ function buildSoundLab(){
 }
 function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
 
-function switchPattern(p){if(!['A','B','C','D'].includes(p))return;if(state.playing&&state.jamMode){state.pendingPattern=p;$('#jamStatus').textContent='→ '+p+' à la prochaine mesure';document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.toggle('pending',b.dataset.pattern===p));return;}state.pendingPattern=null;state.pattern=p;renderSteps();$('#jamStatus').textContent='Pattern '+p;document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.remove('pending'));}
+function switchPattern(p){if(!['A','B','C','D'].includes(p))return;if(state.playing&&state.jamMode&&!state.songMode){state.pendingPattern=p;$('#jamStatus').textContent='→ '+p+' à la prochaine mesure';document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.toggle('pending',b.dataset.pattern===p));return;}state.pendingPattern=null;state.pattern=p;renderSteps();$('#jamStatus').textContent='Pattern '+p;document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.remove('pending'));}
 $('#jamToggle').onclick=()=>{state.jamMode=!state.jamMode;$('#jamToggle').textContent=state.jamMode?'JAM ON':'JAM OFF';$('#jamToggle').classList.toggle('active',state.jamMode);$('#jamToggle').setAttribute('aria-pressed',String(state.jamMode));$('#jamStatus').textContent=state.jamMode?'Changement calé à la mesure':'Changement direct';};
 document.querySelectorAll('.pattern-btn').forEach(b=>b.onclick=()=>switchPattern(b.dataset.pattern));
 $('#copyPattern').onclick=()=>{let next=String.fromCharCode(Math.min(68,state.pattern.charCodeAt(0)+1));if(next!==state.pattern){state.patterns[next]=JSON.parse(JSON.stringify(state.patterns[state.pattern]));switchPattern(next);scheduleSave();}};
@@ -691,7 +692,7 @@ function buildProducerModel(m,mode){
 function applyProducerModel(m){const p=buildProducerModel(m,$('#variationMode').value);Object.assign(state.patterns,JSON.parse(JSON.stringify(p.patterns)));Object.assign(state.channels,p.channels);state.fx={...state.fx,...p.fx};state.song=p.song.map(pattern=>({pattern,repeats:1}));state.songIndex=0;state.songRepeatRemaining=1;state.tempo=p.tempo;state.swing=p.swing;state.master=p.master;names.forEach(n=>updateChannelFx(n));updateMasterFx();buildSoundLab();document.querySelectorAll('.knob').forEach(el=>{const n=el.dataset.channel,k=el.dataset.param,v=n?state.channels[n][k]:state[k];if(v!==undefined)knobSet(el,v);});switchPattern('A');renderSong();$('#producerNote').textContent=p.name+' · '+p.description+' · '+$('#variationMode').selectedOptions[0].text+' · A/B/C/D';$('#displayState').textContent='MODEL LOADED · '+p.name.toUpperCase();scheduleSave();}
 S.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+m.n;$('#producerSelect').appendChild(o);});const savedName=localStorage.getItem('celluloid_selected_producer_name');const savedIndex=localStorage.getItem('celluloid_selected_producer');let savedAt=savedName?S.findIndex(m=>m.n===savedName):-1;if(savedAt<0&&savedIndex!==null&&S[+savedIndex])savedAt=+savedIndex;if(savedAt>=0)$('#producerSelect').value=String(savedAt);$('#producerSelect').onchange=()=>{const m=S[+$('#producerSelect').value];if(m){localStorage.setItem('celluloid_selected_producer',$('#producerSelect').value);localStorage.setItem('celluloid_selected_producer_name',m.n);applyProducerModel(m);}};
 
-loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();rememberHistory();
+loadSaved();makeTracks();$('#ghostToggle').textContent=state.ghostEnabled?'GHOST ON':'GHOST OFF';$('#ghostToggle').classList.toggle('active',state.ghostEnabled);$('#ghostToggle').setAttribute('aria-pressed',String(state.ghostEnabled));$('#ghostLevel').value=state.ghostLevel;$('#ghostLevelValue').textContent=Math.round(state.ghostLevel*100)+'%';renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();rememberHistory();
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
