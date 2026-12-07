@@ -189,7 +189,6 @@ input[type=range]{accent-color:#d68a43;width:100%}
    <option value="wild">04 · WILD — final déstructuré</option>
   </select>
   <button id="fillPlay" class="primary">↗ DROP FILL</button>
-  <button id="signatureFill">✦ SIGNATURE FILL</button>
   <span id="fillStatus" aria-live="polite">Choisis un caractère puis déclenche le fill.</span>
  </div>
  <p class="fill-note">Le fill se superpose au pattern courant pendant une seule mesure, au prochain départ de mesure. Il ne modifie ni tes patterns ni les modèles producteurs.</p>
@@ -463,46 +462,6 @@ function buildFill(style){
  }
  return out;
 }
-function buildSignatureFill(){
- const name=$('#producerSelect').selectedOptions[0]?.textContent||'';
- const model=name.replace(/^\\d+ · /,'').trim();
- // Fills volontairement sobres : ils prolongent le groove du pattern,
- // ils ne cherchent pas à remplir chaque subdivision.
- const profiles={
-  'RZA':{
-   // Peu de kicks, caisse claire dédoublée en fin de mesure, puis de l'air.
-   KICK:[[11.5,.52],[14.25,.34]],
-   SNARE:[[10.5,.28],[13.5,.78],[14.25,.42],[14.75,.22]],
-   HATS:[[12.5,.16]],ROLLS:[]
-  },
-  'MF DOOM':{
-   // Sensation jouée à la main : attaques décalées, snares empilées,
-   // petites irrégularités, mais aucune rafale continue.
-   KICK:[[9.5,.34],[12.25,.52],[14.5,.28]],
-   SNARE:[[10.75,.22],[12.5,.62],[14.125,.34],[14.75,.58]],
-   HATS:[[8.5,.16],[10.25,.22],[12.75,.14],[15,.18]],ROLLS:[]
-  },
-  'Q-Tip':{
-   // Swing souple et jazz : peu d'événements, réponses légères,
-   // deux petites notes de caisse claire pour relancer sans précipiter.
-   KICK:[[9.5,.38],[12.25,.48]],
-   SNARE:[[10.75,.2],[12.75,.46],[14.25,.34],[14.75,.22]],
-   HATS:[[8.5,.16],[10.5,.2],[12.5,.15],[14.5,.18]],ROLLS:[]
-  }
- };
- const p=profiles[model]||profiles['MF DOOM'];
- const out={KICK:[],SNARE:[],HATS:[],PERCU:[],ROLLS:[]};
- for(const n of Object.keys(out))out[n]=(p[n]||[]).map(([step,velocity,roll])=>({step,velocity,...(roll?{roll}:{})}));
- return out;
-}
-function armSignatureFill(){
- state.fillHits=buildSignatureFill();
- state.fillPending=true;state.fillActive=false;state.fillSolo=!state.playing;
- $('#fillStatus').textContent=state.playing?'Signature armée · prochain départ de mesure.':'Signature lancée · une mesure.';
- if(!state.playing)play();
-}
-$('#signatureFill').onclick=armSignatureFill;
-
 function armFill(){
  state.fillHits=buildFill($('#fillStyle').value);
  state.fillPending=true;
@@ -518,7 +477,7 @@ function tick(){
  if(state.step===0&&state.fillPending){state.fillActive=true;state.fillPending=false;$('#fillStatus').textContent='Fill en cours…';}
  let ctx=audio(),p=state.patterns[state.pattern];
  const interval=60/state.tempo/4;
- if(!state.fillActive){for(let n of names)for(const raw of p[n]){const v=typeof raw==='number'?{step:raw,velocity:1}:raw,k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n];let t=nextTime+(v.step-k)*interval;if(k%2===1)t+=(state.swing+(ch.swing||0))*interval;t+=(ch.retard||0)*interval+(Math.random()-.5)*((ch.human||0)+(state.fx.human||0))*interval;let vel=(v.velocity||1)*(1+((k%4===0)?(state.fx.gravity||0)*.08:0));if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}}
+ for(let n of names)for(const raw of p[n]){const v=typeof raw==='number'?{step:raw,velocity:1}:raw,k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n];let t=nextTime+(v.step-k)*interval;if(k%2===1)t+=(state.swing+(ch.swing||0))*interval;t+=(ch.retard||0)*interval+(Math.random()-.5)*((ch.human||0)+(state.fx.human||0))*interval;let vel=(v.velocity||1)*(1+((k%4===0)?(state.fx.gravity||0)*.08:0));if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}
  if(state.fillActive&&state.fillHits)for(let n of names)for(const v of (state.fillHits[n]||[])){const k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n],t=nextTime+(v.step-k)*interval+(k%2===1?(state.swing+(ch.swing||0))*interval:0)+(ch.retard||0)*interval,vel=v.velocity||1;if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}
 
  document.querySelectorAll('.step').forEach(b=>b.classList.toggle('playhead',+b.dataset.step===state.step));
