@@ -257,7 +257,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
 const names=['KICK','SNARE','HATS','PERCU','ROLLS'];
 const colors=['#d87942','#d6b45e','#9fb875','#c28c57','#9dbb83'];
 const categories=['kicks','snares','hihats','claps','rolls'];
-const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16,feedback:.28,filter:18000,resonance:0,dist:0,bits:12,rate:1,crush:0,comp:1,human:0,gravity:0},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songLoop:false,songIndex:0,songRepeatRemaining:1,localURLs:[],fillPending:false,fillActive:false,fillHits:null};
+const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,fx:{delay:.12,reverb:.16,feedback:.28,filter:18000,resonance:0,dist:0,bits:12,rate:1,crush:0,comp:1,human:0,gravity:0},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songLoop:false,songIndex:0,songRepeatRemaining:1,localURLs:[],fillPending:false,fillActive:false,fillSolo:false,fillHits:null};
 const defaults={KICK:[0,8],SNARE:[4,12],HATS:[0,2,4,6,8,10,12,14],PERCU:[],ROLLS:[]};
 ['A','B','C','D'].forEach((p,i)=>{state.patterns[p]={};names.forEach(n=>state.patterns[p][n]=(defaults[n]||[]).map(x=>x));});
 const channelDefaults={KICK:{volume:.82,pitch:0,decay:.55,filter:12000,resonance:.2,drive:.12,pan:0,crush:.08,bits:10,rate:1,delay:0,reverb:.02,swing:0,retard:0,human:.02},SNARE:{volume:.8,pitch:0,decay:.48,filter:14500,resonance:.45,drive:.14,pan:0,crush:.08,bits:10,rate:1,delay:.025,reverb:.08,swing:0,retard:0,human:.02},HATS:{volume:.55,pitch:0,decay:.28,filter:12500,resonance:.18,drive:.04,pan:0,crush:.04,bits:12,rate:1,delay:0,reverb:.035,swing:.025,retard:0,human:.04},PERCU:{volume:.65,pitch:0,decay:.38,filter:10000,resonance:.3,drive:.1,pan:0,crush:.1,bits:10,rate:1,delay:.015,reverb:.06,swing:.01,retard:0,human:.03},ROLLS:{volume:.55,pitch:0,decay:.3,filter:12000,resonance:.2,drive:.08,pan:0,crush:.12,bits:9,rate:2,delay:.02,reverb:.08,swing:0,retard:0,human:.04}};names.forEach(n=>state.channels[n]={...channelDefaults[n]});
@@ -464,6 +464,7 @@ function armFill(){
  state.fillHits=buildFill($('#fillStyle').value);
  state.fillPending=true;
  state.fillActive=false;
+ state.fillSolo=!state.playing;
  $('#fillStatus').textContent=state.playing?'Fill armé · départ à la prochaine mesure.':'Fill lancé · une mesure sur le pattern courant.';
  if(!state.playing)play();
 }
@@ -471,7 +472,7 @@ $('#fillPlay').onclick=armFill;
 
 function tick(){
  if(!state.playing)return;
- if(state.step===0&&state.fillPending){state.fillActive=true;state.fillPending=false;}
+ if(state.step===0&&state.fillPending){state.fillActive=true;state.fillPending=false;$('#fillStatus').textContent='Fill en cours…';}
  let ctx=audio(),p=state.patterns[state.pattern];
  const interval=60/state.tempo/4;
  for(let n of names)for(const raw of p[n]){const v=typeof raw==='number'?{step:raw,velocity:1}:raw,k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n];let t=nextTime+(v.step-k)*interval;if(k%2===1)t+=(state.swing+(ch.swing||0))*interval;t+=(ch.retard||0)*interval+(Math.random()-.5)*((ch.human||0)+(state.fx.human||0))*interval;let vel=(v.velocity||1)*(1+((k%4===0)?(state.fx.gravity||0)*.08:0));if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}
@@ -479,14 +480,14 @@ function tick(){
 
  document.querySelectorAll('.step').forEach(b=>b.classList.toggle('playhead',+b.dataset.step===state.step));
  state.step=(state.step+1)%16;
- if(state.step===0&&state.fillActive){state.fillActive=false;state.fillHits=null;$('#fillStatus').textContent='Fill terminé · pattern intact.';}
+ if(state.step===0&&state.fillActive){state.fillActive=false;state.fillHits=null;const solo=state.fillSolo;state.fillSolo=false;if(solo){stop();$('#fillStatus').textContent='Démo terminée · une mesure, pattern intact.';return;}$('#fillStatus').textContent='Fill terminé · pattern intact.';}
  nextTime+=interval;
  if(state.songMode&&state.step===0){if(state.songRepeatRemaining>1){state.songRepeatRemaining--;}else{state.songIndex++;if(state.songIndex>=state.song.length){if(state.songLoop&&state.song.length&&!state.exporting){state.songIndex=0;}else{stop();return;}}state.songRepeatRemaining=normalizeSongItem(state.song[state.songIndex]).repeats;}switchPattern(songPattern(state.song[state.songIndex]));renderSong();}
  $('#displayState').textContent='RUNNING';
  let delay=Math.max(5,(nextTime-ctx.currentTime)*1000-20);state.timer=setTimeout(tick,delay);
 }
 function play(){if(state.playing)return;audio();state.playing=true;state.step=0;nextTime=audio().currentTime+.05;$('#playBtn').classList.add('active');tick();}
-function stop(){state.playing=false;state.songMode=false;clearTimeout(state.timer);$('#playBtn').classList.remove('active');$('#displayState').textContent='STANDBY';renderSteps();if(state.exporting&&!state.exportFinishTimer)state.exportFinishTimer=setTimeout(finishWavExport,1800);}
+function stop(){state.playing=false;state.songMode=false;clearTimeout(state.timer);state.fillPending=false;state.fillActive=false;state.fillSolo=false;state.fillHits=null;$('#playBtn').classList.remove('active');$('#displayState').textContent='STANDBY';renderSteps();if(state.exporting&&!state.exportFinishTimer)state.exportFinishTimer=setTimeout(finishWavExport,1800);}
 $('#playBtn').onclick=play;$('#stopBtn').onclick=stop;
 $('#tempoRead').textContent='092';
 function songPattern(item){return typeof item==='string'?item:(item?.pattern||'A');}
