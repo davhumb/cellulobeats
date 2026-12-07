@@ -561,6 +561,24 @@ function addModelHit(l,s,v,x={}){if(!l.some(h=>Math.abs(h.step-s)<.009)){l.push(
 function makeModelPatterns(m,b){
  const A=b.map(cloneHits),B=b.map(cloneHits),C=b.map(cloneHits),D=b.map(cloneHits);
  const add=(arr,step,vel,extra={})=>addModelHit(arr,step,vel,extra);
+ if(m.n==='The Bomb Squad'){
+  const A=b.map(cloneHits),B=b.map(cloneHits),C=b.map(cloneHits),D=b.map(cloneHits);
+  const replace=(arr,hits)=>{arr.length=0;hits.forEach(([step,velocity,extra])=>arr.push({step,velocity,...(extra||{})}));};
+  const hatsA=[[0,.48],[1,.22],[2,.34],[3,.18],[4,.46],[5,.2],[6,.32],[7,.18],[8,.5],[9,.22],[10,.34],[11,.18],[12,.46],[13,.2],[14,.34],[15,.22]];
+  replace(A[0],[[0,.95],[6,.62],[8,.88],[11.12,.34],[14,.68]]);
+  replace(A[1],[[4,.96],[7.12,.22],[12,.9]]);
+  replace(A[3],hatsA);
+  replace(B[0],[[0,.92],[3.12,.36],[8,.82],[10.12,.58],[14,.72]]);
+  replace(B[1],[[4,.92],[11.12,.3],[12,.88],[15.12,.42]]);
+  replace(B[3],[[0,.46],[1,.2],[2,.32],[3,.18],[4,.44],[5,.2],[6,.34],[7,.22],[8,.5],[9,.22],[10,.36],[11,.2],[12,.46],[13,.2],[14,.34],[15,.24]]);
+  replace(C[0],[[0,.9],[6,.52],[8,.78],[14,.62]]);
+  replace(C[1],[[4,.88],[12,.86]]);
+  replace(C[3],[[0,.42],[2,.3],[4,.42],[6,.3],[8,.46],[10,.3],[12,.42],[14,.3]]);
+  replace(D[0],[[0,.94],[6,.62],[8,.84],[10.12,.34],[13.12,.48],[14,.72]]);
+  replace(D[1],[[4,.94],[7.12,.28],[12,.9],[14.12,.32],[15.12,.5]]);
+  replace(D[3],[[0,.48],[1,.2],[2,.34],[3,.18],[4,.46],[5,.2],[6,.34],[7,.2],[8,.5],[9,.22],[10,.36],[11,.2],[12,.48],[13,.22],[14,.38],[15,.26]]);
+  return [A,B,C,D];
+ }
  const funk=['funk','cleanfunk','anthem','darkfunk','dense'].includes(m.vibe),odd=['broken','abstract','electro','industrial','quirky'].includes(m.vibe),sparse=['minimaldark','dark','ritual','dusty','dry','softjazz'].includes(m.vibe);
  add(B[0],funk?10.12:odd?5.12:13.12,.28);if(B[3].length)add(B[3],funk?15.12:odd?7.12:11.12,.2);
  C[0]=C[0].filter(h=>h.step<8||h.velocity>.72);C[1]=C[1].filter(h=>h.step===4||h.step===12);C[3]=C[3].filter(h=>h.step%4===2||h.velocity>.7);C[2]=C[2].filter(h=>h.velocity>.42);C[2]=[];C[4]=[];C[5]=[];
