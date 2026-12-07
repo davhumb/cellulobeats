@@ -184,8 +184,8 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <section style="display:grid;gap:10px;align-content:start">
   <section class="module song">
    <div class="module-title">Song arranger <small>PATTERN CHAIN</small></div>
-   <div class="song-controls"><button data-add="A">+ A</button><button data-add="B">+ B</button><button data-add="C">+ C</button><button data-add="D">+ D</button><button id="playSong" class="primary">▶ PLAY SONG</button><button id="exportWav">⬇ EXPORT WAV</button><button id="clearSong">CLEAR SONG</button><span id="exportStatus" class="note" aria-live="polite"></span></div>
-   <div class="song-loop-bar"><span>LECTURE EN BOUCLE<br>Repart au début du morceau après le dernier bloc.</span><button id="loopSong" aria-pressed="false" title="Répéter le morceau">↻ LOOP DÉSACTIVÉE</button></div><div class="song-line" id="songLine"><span class="note">Ajoute des patterns pour construire ton morceau.</span></div>
+   <div class="song-controls"><button data-add="A">+ A</button><button data-add="B">+ B</button><button data-add="C">+ C</button><button data-add="D">+ D</button><button id="playSong" class="primary">▶ PLAY SONG</button><button id="restartSong" title="Repartir du début">↺ RESTART</button><button id="exportWav">⬇ EXPORT WAV</button><button id="clearSong">CLEAR SONG</button><span id="exportStatus" class="note" aria-live="polite"></span></div>
+   <div class="song-loop-bar"><span>LECTURE EN BOUCLE<br>Repart au début du morceau après le dernier bloc.</span><button id="loopSong" aria-pressed="false" title="Répéter le morceau">↻ LOOP DÉSACTIVÉE</button></div><div class="song-line" id="songLine"><span class="note">Ajoute des patterns pour construire ton morceau.</span></div><div class="note" id="songDuration" aria-live="polite">0 mesure · 00:00</div>
    <p class="note">Chaque bloc correspond à une ou plusieurs mesures. Réorganise, duplique ou règle les répétitions directement sur chaque bloc.</p>
   </section>
   <section class="module library">
@@ -435,6 +435,7 @@ function renderSong(){
  <button data-song-action="up" title="Déplacer avant" ${i===0?'disabled':''}>▲</button><button data-song-action="down" title="Déplacer après" ${i===state.song.length-1?'disabled':''}>▼</button>
  <button data-song-action="less" title="Une répétition en moins" ${item.repeats<=1?'disabled':''}>−</button><button data-song-action="more" title="Une répétition en plus" ${item.repeats>=16?'disabled':''}>+</button>
  <button data-song-action="duplicate" title="Dupliquer">COPY</button><button class="song-remove" data-song-action="remove" title="Supprimer">×</button></div>`).join(''):'<span class="note">Ajoute des patterns pour construire ton morceau.</span>';
+ const bars=state.song.reduce((sum,item)=>sum+normalizeSongItem(item).repeats,0),seconds=bars*4*60/Math.max(1,state.tempo);$('#songDuration').textContent=bars+' mesure'+(bars>1?'s':'')+' · '+String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(Math.floor(seconds%60)).padStart(2,'0')+' à '+Math.round(state.tempo)+' BPM';
  line.querySelectorAll('[data-song-action]').forEach(btn=>btn.onclick=()=>{
   const i=+btn.closest('.song-item').dataset.index,action=btn.dataset.songAction,item=state.song[i];
   if(action==='up'&&i>0)[state.song[i-1],state.song[i]]=[state.song[i],state.song[i-1]];
@@ -449,6 +450,8 @@ function renderSong(){
 document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{state.song.push({pattern:b.dataset.add,repeats:1});renderSong();scheduleSave();});
 $('#clearSong').onclick=()=>{state.song=[];state.songIndex=0;renderSong();scheduleSave();};
 $('#playSong').onclick=()=>{if(!state.song.length)return;stop();state.songMode=true;state.songIndex=0;state.song=state.song.map(normalizeSongItem);state.songRepeatRemaining=state.song[0].repeats;switchPattern(songPattern(state.song[0]));renderSong();play();};
+function restartSong(){if(!state.song.length||state.exporting)return;stop();state.song=state.song.map(normalizeSongItem);state.songMode=true;state.songIndex=0;state.songRepeatRemaining=state.song[0].repeats;switchPattern(songPattern(state.song[0]));renderSong();play();}
+$('#restartSong').onclick=restartSong;
 let exportProcessor=null,exportMute=null,exportChunks=[];
 function encodeWav(chunks,inputRate){
  const frames=chunks.reduce((n,c)=>n+c[0].length,0),ratio=44100/inputRate,outFrames=Math.floor(frames*ratio),bytes=44+outFrames*4,buffer=new ArrayBuffer(bytes),view=new DataView(buffer);
