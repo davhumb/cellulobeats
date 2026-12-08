@@ -165,6 +165,27 @@ input[type=range]{accent-color:#d68a43;width:100%}
 .custom-break-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
 .custom-break-actions button{flex:1 1 auto;padding:7px 8px;font-size:9px}
 #customBreakStatus{min-height:14px;margin:7px 0 0}
+
+/* Live performance pad — same drawer language as the existing labs */
+#livePadBackdrop{position:fixed;inset:0;background:#080806aa;z-index:94;opacity:0;pointer-events:none;transition:opacity .28s}
+#livePadBackdrop.open{opacity:1;pointer-events:auto}
+#livePad{position:fixed;z-index:95;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:#242119;border-left:3px solid #d87942;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#e5d5b6}
+#livePad.open{transform:translateX(0)}
+#livePad .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #76684f;padding-bottom:12px;margin-bottom:14px}
+#livePad h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#e5c27e}
+#livePad .lab-section{border:1px solid #61563f;background:#191813;padding:12px;margin:12px 0}
+#livePad .lab-section h3{font:700 12px 'DM Mono',monospace;color:#d4a45e;letter-spacing:1.5px;margin:0 0 12px}
+.live-pad-select{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.live-instrument{padding:9px 3px;font-size:9px}
+.live-instrument.active{background:linear-gradient(#ed8845,#a84727);border-color:#f0a15e;color:#fff4d8}
+.live-pad-face{margin:14px auto 10px;width:min(100%,330px);aspect-ratio:1.35;border:4px solid #b68b4e;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#e68a48,#a94c2b 68%,#5a2c20);box-shadow:inset 0 4px 15px #ffd28b55,0 7px 0 #11100d,0 12px 22px #0009;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;transition:filter .06s,transform .06s}
+.live-pad-face span{font:900 clamp(34px,10vw,58px)/1 'Barlow Condensed',sans-serif;letter-spacing:3px;color:#fff0c9;text-shadow:3px 3px #562b1d}
+.live-pad-face small{font:10px 'DM Mono';letter-spacing:2px;color:#ffdda0;margin-top:12px}
+.live-pad-face.hit{filter:brightness(1.35);transform:translateY(3px);box-shadow:inset 0 2px 12px #ffd28b66,0 3px 0 #11100d}
+#livePad .lab-control{display:grid;grid-template-columns:100px 1fr 48px;align-items:center;gap:8px;margin:10px 0}
+#livePad .lab-control span{font-size:9px;color:#bfae89}
+#livePad .lab-control output{font-size:10px;text-align:right;color:#e8c477}
+@media(max-width:560px){#livePad{padding:14px 12px 24px}.live-pad-select{gap:3px}.live-instrument{font-size:8px;padding:8px 2px}}
 </style>
 </head>
 <body>
@@ -173,7 +194,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <div class="brand"><div class="logo"></div><h1>CELLULOÏD DRUMS<small>RHYTHM LABORATORY · MODEL 1976</small></h1></div>
  <div class="header-right">
   <div class="display"><strong id="displayPattern">PATTERN A</strong><span id="displayState">STANDBY</span></div>
-  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="grooveAnalyzerToggle" aria-expanded="false">GROOVE ↗</button><button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
+  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button><button id="grooveAnalyzerToggle aria-expanded="false">GROOVE ↗</button><button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
  </div>
 </header>
 
@@ -309,6 +330,23 @@ input[type=range]{accent-color:#d68a43;width:100%}
   <p class="note">Le transfert remplace les quatre patterns et ajuste le BPM. Ta Song et tes réglages de sons restent intacts. Tu peux annuler avec UNDO.</p>
  </div>
 </aside>
+<div id="livePadBackdrop"></div>
+<aside id="livePad" aria-hidden="true">
+ <div class="lab-head"><div><h2>▣ LIVE PAD</h2><div class="note">PLAY BY TOUCH · NO GRID · NO LOOP</div></div><button class="lab-close" id="livePadClose" aria-label="Close">×</button></div>
+ <div class="lab-section">
+  <h3>01 — INSTRUMENT</h3>
+  <div class="live-pad-select" id="livePadInstruments"><button class="live-instrument " data-live-instrument="KICK">KICK</button><button class="live-instrument active" data-live-instrument="SNARE">SNARE</button><button class="live-instrument " data-live-instrument="HATS">HATS</button><button class="live-instrument " data-live-instrument="PERCU">PERCU</button><button class="live-instrument " data-live-instrument="ROLLS">ROLLS</button></div>
+  <div class="live-pad-face" id="livePadFace" role="button" tabindex="0" aria-label="Play selected instrument"><span id="livePadName">SNARE</span><small>TAP / HOLD / REPEAT</small></div>
+  <label class="lab-control"><span>TOUCH LEVEL</span><input id="livePadLevel" type="range" min="0.15" max="1" step="0.01" value="0.85"><output id="livePadLevelVal">85%</output></label>
+  <p class="note">Chaque toucher déclenche un son indépendant. Tu peux enchaîner les frappes rapidement, même pendant la lecture du séquenceur.</p>
+ </div>
+ <div class="lab-section">
+  <h3>02 — MIDI INPUT</h3>
+  <button id="liveMidiConnect" class="primary">CONNECT MIDI CONTROLLER</button>
+  <div id="liveMidiStatus" class="note">Optionnel · Web MIDI selon le navigateur et le contrôleur.</div>
+  <p class="note">Notes standard : 36 kick · 38 snare · 42 hats · 39 percu · 46 rolls. La vélocité MIDI est respectée.</p>
+ </div>
+</aside>
 <aside id="soundLab" aria-hidden="true">
  <div class="lab-head"><div><h2>▣ SOUND LAB</h2><div class="note">TONE / DYNAMICS / SPACE</div></div><button class="lab-close" id="soundLabClose" aria-label="Close">×</button></div>
  <div class="lab-section"><h3>MASTER FX — GLOBAL</h3>
@@ -338,7 +376,7 @@ const categories=['kicks','snares','hihats','claps','rolls'];
 const state={pattern:'A',playing:false,step:0,tempo:92,swing:.08,master:.82,jamMode:false,pendingPattern:null,fx:{delay:.12,reverb:.16,feedback:.28,filter:18000,resonance:0,dist:0,bits:12,rate:1,crush:0,comp:1,human:0,gravity:0},patterns:{},song:[],channels:{},samples:{},audio:null,timer:null,songMode:false,songLoop:true,songIndex:0,songRepeatRemaining:1,localURLs:[],fillPending:false,fillActive:false,fillSolo:false,fillHits:null};
 const defaults={KICK:[0,8],SNARE:[4,12],HATS:[0,2,4,6,8,10,12,14],PERCU:[],ROLLS:[]};
 ['A','B','C','D'].forEach((p,i)=>{state.patterns[p]={};names.forEach(n=>state.patterns[p][n]=(defaults[n]||[]).map(x=>x));});
-const channelDefaults={KICK:{volume:.82,pitch:0,decay:.55,filter:12000,resonance:.2,drive:.12,pan:0,crush:.08,bits:10,rate:1,delay:0,reverb:.02,swing:0,retard:0,human:.02},SNARE:{volume:.8,pitch:0,decay:.48,filter:14500,resonance:.45,drive:.14,pan:0,crush:.08,bits:10,rate:1,delay:.025,reverb:.08,swing:0,retard:0,human:.02},HATS:{volume:.55,pitch:0,decay:.28,filter:12500,resonance:.18,drive:.04,pan:0,crush:.04,bits:12,rate:1,delay:0,reverb:.035,swing:.025,retard:0,human:.04},PERCU:{volume:.65,pitch:0,decay:.38,filter:10000,resonance:.3,drive:.1,pan:0,crush:.1,bits:10,rate:1,delay:.015,reverb:.06,swing:.01,retard:0,human:.03},ROLLS:{volume:.55,pitch:0,decay:.3,filter:12000,resonance:.2,drive:.08,pan:0,crush:.12,bits:9,rate:2,delay:.02,reverb:.08,swing:0,retard:0,human:.04}};names.forEach(n=>state.channels[n]={...channelDefaults[n]});
+const channelDefaults={KICK:{volume:.82,pitch:0,decay:.55,filter:12000,resonance:.2,drive:.12,pan:0,crush:.08,bits:10,rate:1,delay:0,reverb:.02,swing:0,retard:0,human:.02,velocity:0.12},SNARE:{volume:.8,pitch:0,decay:.48,filter:14500,resonance:.45,drive:.14,pan:0,crush:.08,bits:10,rate:1,delay:.025,reverb:.08,swing:0,retard:0,human:.02,velocity:0.12},HATS:{volume:.55,pitch:0,decay:.28,filter:12500,resonance:.18,drive:.04,pan:0,crush:.04,bits:12,rate:1,delay:0,reverb:.035,swing:.025,retard:0,human:.04,velocity:0.12},PERCU:{volume:.65,pitch:0,decay:.38,filter:10000,resonance:.3,drive:.1,pan:0,crush:.1,bits:10,rate:1,delay:.015,reverb:.06,swing:.01,retard:0,human:.03,velocity:0.12},ROLLS:{volume:.55,pitch:0,decay:.3,filter:12000,resonance:.2,drive:.08,pan:0,crush:.12,bits:9,rate:2,delay:.02,reverb:.08,swing:0,retard:0,human:.04,velocity:0.12}};names.forEach(n=>state.channels[n]={...channelDefaults[n]});
 const $=s=>document.querySelector(s);
 function makeTracks(){
  $('#tracks').innerHTML=names.map((n,i)=>`<div class="track" data-track="${n}"><div class="track-label" style="--track:${colors[i]}"><i></i>${n}</div>${Array.from({length:16},(_,s)=>`<button class="step ${n==='ROLLS'?'roll':''}" data-step="${s}" aria-label="${n} step ${s+1}"></button>`).join('')}</div>`).join('');
@@ -374,7 +412,7 @@ function setupKnobs(){
 
 function labRange(id,label,min,max,step,value,fmt){return '<label class="lab-control"><span>'+label+'</span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output id="'+id+'Val">'+fmt(value)+'</output></label>';}
 function buildSoundLab(){
- const specs=[['volume','VOL',0,1,.01,v=>Math.round(v*100)+'%'],['pitch','PITCH',-12,12,.1,v=>(v>0?'+':'')+v.toFixed(1)+' st'],['decay','DECAY',.05,1,.01,v=>Math.round(v*100)+'%'],['filter','FILTER',250,18000,50,v=>Math.round(v)+' Hz'],['resonance','RESONANCE',0,18,.1,v=>v.toFixed(1)],['drive','DRIVE',0,1,.01,v=>Math.round(v*100)+'%'],['pan','PAN',-1,1,.01,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C'],['crush','CRUSH',0,1,.01,v=>Math.round(v*100)+'%'],['bits','BITS',4,16,1,v=>Math.round(v)+' bit'],['rate','DOWNSAMPLE',1,32,1,v=>v===1?'OFF':'1/'+Math.round(v)],['delay','DELAY SEND',0,1,.01,v=>Math.round(v*100)+'%'],['reverb','REVERB SEND',0,1,.01,v=>Math.round(v*100)+'%'],['swing','SWING',-.25,.25,.005,v=>(v>0?'+':'')+Math.round(v*100)+'%'],['retard','RETARD',-.25,.25,.005,v=>(v>0?'+':'')+Math.round(v*100)+'%'],['human','HUMAN',0,.25,.005,v=>Math.round(v*100)+'%']];
+ const specs=[['volume','VOL',0,1,.01,v=>Math.round(v*100)+'%'],['pitch','PITCH',-12,12,.1,v=>(v>0?'+':'')+v.toFixed(1)+' st'],['decay','DECAY',.05,1,.01,v=>Math.round(v*100)+'%'],['filter','FILTER',250,18000,50,v=>Math.round(v)+' Hz'],['resonance','RESONANCE',0,18,.1,v=>v.toFixed(1)],['drive','DRIVE',0,1,.01,v=>Math.round(v*100)+'%'],['pan','PAN',-1,1,.01,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C'],['crush','CRUSH',0,1,.01,v=>Math.round(v*100)+'%'],['bits','BITS',4,16,1,v=>Math.round(v)+' bit'],['rate','DOWNSAMPLE',1,32,1,v=>v===1?'OFF':'1/'+Math.round(v)],['delay','DELAY SEND',0,1,.01,v=>Math.round(v*100)+'%'],['reverb','REVERB SEND',0,1,.01,v=>Math.round(v*100)+'%'],['swing','SWING',-.25,.25,.005,v=>(v>0?'+':'')+Math.round(v*100)+'%'],['retard','RETARD',-.25,.25,.005,v=>(v>0?'+':'')+Math.round(v*100)+'%'],['human','HUMAN',0,.25,.005,v=>Math.round(v*100)+'%'],['velocity','VEL VAR',0,1,.01,v=>Math.round(v*100)+'%']];
  const bind=(id,fn,fmt)=>{const el=$('#'+id);el.oninput=()=>{const v=+el.value;fn(v);$('#'+id+'Val').textContent=fmt(v);scheduleSave();};};
  $('#labChannels').innerHTML=names.map(n=>'<div class="lab-track"><strong>'+n+'</strong>'+specs.map(([k,label,min,max,step,fmt])=>labRange('lab-'+n+'-'+k,label,min,max,step,state.channels[n][k]??channelDefaults[n][k],fmt)).join('')+'</div>').join('');
  names.forEach(n=>specs.forEach(([k,label,min,max,step,fmt])=>bind('lab-'+n+'-'+k,v=>{state.channels[n][k]=v;updateChannelFx(n);},fmt)));
@@ -461,6 +499,27 @@ $('#grooveApplyBtn').onclick=()=>{
  $('#producerSelect').value='';$('#classicBreakSelect').value='';switchPattern('A');renderSong();scheduleSave();rememberHistory();
  $('#grooveAnalysisStatus').textContent='GROOVE TRANSFERRED · '+grooveDetected.bpm+' BPM · ajuste les patterns à ton goût.';
  toggleGrooveAnalyzer(false);
+};
+
+
+/* LIVE PAD */
+let liveInstrument='SNARE',liveMidiAccess=null;
+function toggleLivePad(open){const yes=open??!$('#livePad').classList.contains('open');if(yes){if($('#soundLab')?.classList.contains('open'))toggleSoundLab(false);if($('#grooveAnalyzer')?.classList.contains('open'))toggleGrooveAnalyzer(false);}$('#livePad').classList.toggle('open',yes);$('#livePadBackdrop').classList.toggle('open',yes);$('#livePad').setAttribute('aria-hidden',String(!yes));$('#livePadToggle').setAttribute('aria-expanded',String(yes));}
+$('#livePadToggle').onclick=()=>toggleLivePad();
+$('#livePadClose').onclick=()=>toggleLivePad(false);
+$('#livePadBackdrop').onclick=()=>toggleLivePad(false);
+document.querySelectorAll('[data-live-instrument]').forEach(b=>b.onclick=()=>{liveInstrument=b.dataset.liveInstrument;document.querySelectorAll('[data-live-instrument]').forEach(x=>x.classList.toggle('active',x===b));$('#livePadName').textContent=liveInstrument;});
+$('#livePadLevel').oninput=e=>$('#livePadLevelVal').textContent=Math.round(+e.target.value*100)+'%';
+function liveHit(instrument,velocity=.85){if(!names.includes(instrument))return;const ctx=audio();if(ctx.state==='suspended')ctx.resume();synth(instrument,ctx.currentTime+.004,Math.max(.05,Math.min(1.25,velocity)));const face=$('#livePadFace');face.classList.add('hit');clearTimeout(face._hitTimer);face._hitTimer=setTimeout(()=>face.classList.remove('hit'),75);}
+const liveFace=$('#livePadFace');
+liveFace.addEventListener('pointerdown',e=>{e.preventDefault();liveFace.setPointerCapture(e.pointerId);const pressure=e.pressure>0?e.pressure:.85;liveHit(liveInstrument,pressure*(+$('#livePadLevel').value));});
+liveFace.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();liveHit(liveInstrument,+$('#livePadLevel').value);}});
+$('#liveMidiConnect').onclick=async()=>{
+ if(!navigator.requestMIDIAccess){$('#liveMidiStatus').textContent='Web MIDI indisponible dans ce navigateur. Utilise le pad tactile.';return;}
+ try{liveMidiAccess=await navigator.requestMIDIAccess();const map={36:'KICK',38:'SNARE',42:'HATS',39:'PERCU',46:'ROLLS'};
+ const bindInputs=()=>{let count=0;for(const input of liveMidiAccess.inputs.values()){input.onmidimessage=e=>{const [status,note,vel]=e.data;if((status&0xf0)===0x90&&vel>0){const inst=map[note];if(inst)liveHit(inst,vel/127);}};count++;}$('#liveMidiStatus').textContent=count?count+' contrôleur(s) connecté(s) · MIDI actif.':'Aucun contrôleur MIDI détecté.';};
+ bindInputs();liveMidiAccess.onstatechange=bindInputs;
+ }catch(err){$('#liveMidiStatus').textContent='Connexion MIDI refusée ou indisponible.';console.warn(err);}
 };
 
 function switchPattern(p){if(!['A','B','C','D'].includes(p))return;if(state.playing&&state.jamMode&&!state.songMode){state.pendingPattern=p;$('#jamStatus').textContent='→ '+p+' à la prochaine mesure';document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.toggle('pending',b.dataset.pattern===p));return;}state.pendingPattern=null;state.pattern=p;renderSteps();$('#jamStatus').textContent='Pattern '+p;document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.remove('pending'));}
@@ -644,7 +703,7 @@ function tick(){
  if(state.step===0&&state.fillPending){state.fillActive=true;state.fillPending=false;$('#fillStatus').textContent='Fill en cours…';}
  let ctx=audio(),p=state.patterns[state.pattern];
  const interval=60/state.tempo/4;
- for(let n of names)for(const raw of p[n]){const v=typeof raw==='number'?{step:raw,velocity:1}:raw,k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n];let t=nextTime+(v.step-k)*interval;if(k%2===1)t+=(state.swing+(ch.swing||0))*interval;t+=(ch.retard||0)*interval+(Math.random()-.5)*((ch.human||0)+(state.fx.human||0))*interval;const human=Math.min(.4,(ch.human||0)+(state.fx.human||0));let vel=(v.velocity||1)*(1+((k%4===0)?(state.fx.gravity||0)*.08:0))*(1+(Math.random()-.5)*human*1.5);if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}
+ for(let n of names)for(const raw of p[n]){const v=typeof raw==='number'?{step:raw,velocity:1}:raw,k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n];let t=nextTime+(v.step-k)*interval;if(k%2===1)t+=(state.swing+(ch.swing||0))*interval;t+=(ch.retard||0)*interval+(Math.random()-.5)*((ch.human||0)+(state.fx.human||0))*interval;const human=Math.min(.4,(ch.human||0)+(state.fx.human||0));let vel=(v.velocity||1)*(1+((k%4===0)?(state.fx.gravity||0)*.08:0))*(1+(Math.random()-.5)*human*1.5)*(1+(Math.random()-.5)*2*(ch.velocity||0));if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}
  if(state.fillActive&&state.fillHits)for(let n of names)for(const v of (state.fillHits[n]||[])){const k=Math.floor(v.step);if(k!==state.step)continue;const ch=state.channels[n],t=nextTime+(v.step-k)*interval+(k%2===1?(state.swing+(ch.swing||0))*interval:0)+(ch.retard||0)*interval,vel=v.velocity||1;if(n==='ROLLS'){const c=Math.max(2,Math.min(8,v.roll||4));for(let j=0;j<c;j++)synth(n,t+j*.035,vel);}else synth(n,t,vel);}
 
  document.querySelectorAll('.step').forEach(b=>b.classList.toggle('playhead',+b.dataset.step===state.step));
