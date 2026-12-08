@@ -141,6 +141,11 @@ input[type=range]{accent-color:#d68a43;width:100%}
 @media(max-width:600px){.fill-controls{display:grid;grid-template-columns:1fr 1fr}.fill-controls select{grid-column:1/-1;width:100%}.fill-controls button{width:100%}}
 
 .pattern-btn.pending{outline:2px dashed #e2b35d;outline-offset:2px;}
+.custom-breaks{border-top:1px solid #62563f;margin-top:12px;padding-top:10px}
+.custom-breaks select{width:100%;background:#191813;color:#e2d2b1;border:1px solid #76684f;padding:8px;border-radius:3px}
+.custom-break-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.custom-break-actions button{flex:1 1 auto;padding:7px 8px;font-size:9px}
+#customBreakStatus{min-height:14px;margin:7px 0 0}
 </style>
 </head>
 <body>
@@ -186,6 +191,22 @@ input[type=range]{accent-color:#d68a43;width:100%}
     <option value="apache">03 · APACHE — INCREDIBLE BONGO BAND</option>
    </select>
    <p class="note" id="classicBreakNote">Trois grooves programmés en A/B/C/D avec les sons de ton kit. Choisis-en un pour remplacer les patterns courants.</p>
+  </div>
+  <div class="custom-breaks">
+   <div class="module-title">My breaks <small>PERSONAL GROOVE LIBRARY</small></div>
+   <select id="customBreakSelect" aria-label="Mes breaks"><option value="">NO CUSTOM BREAK SAVED</option></select>
+   <div class="custom-break-actions">
+    <button id="customSaveBtn" class="primary">＋ SAVE CUSTOM</button>
+    <button id="customLoadBtn" disabled>LOAD</button>
+    <button id="customUpdateBtn" disabled>UPDATE</button>
+    <button id="customDeleteBtn" disabled>DELETE</button>
+   </div>
+   <div class="custom-break-actions">
+    <button id="customExportBtn">EXPORT LIBRARY</button>
+    <button id="customImportBtn">IMPORT LIBRARY</button>
+    <input id="customImportFile" type="file" accept=".json,application/json" hidden>
+   </div>
+   <p class="note" id="customBreakStatus">Tes grooves, arrangements et réglages seront conservés dans ce navigateur.</p>
   </div>
   <p class="note">Master FX et bitcrusher accessibles dans le Sound Lab.</p>
  </section>
@@ -584,6 +605,61 @@ $('#loopSong').onclick=()=>{state.songLoop=!state.songLoop;$('#loopSong').textCo
 $('#soundLabToggle').onclick=()=>toggleSoundLab();$('#soundLabClose').onclick=()=>toggleSoundLab(false);$('#soundLabBackdrop').onclick=()=>toggleSoundLab(false);document.addEventListener('keydown',e=>{if(e.key==='Escape')toggleSoundLab(false);});
  let saveTimer=null;
 function projectData(){return {version:1,app:'Celluloid Beats',savedAt:new Date().toISOString(),patterns:JSON.parse(JSON.stringify(state.patterns)),song:JSON.parse(JSON.stringify(state.song)),channels:JSON.parse(JSON.stringify(state.channels)),tempo:state.tempo,swing:state.swing,master:state.master,fx:{...state.fx},songLoop:state.songLoop,samples:{...state.samples},pattern:state.pattern};}
+const CUSTOM_BREAKS_KEY='celluloid_custom_breaks_v1';
+let customBreaks=[];
+function readCustomBreaks(){try{const d=JSON.parse(localStorage.getItem(CUSTOM_BREAKS_KEY)||'[]');return Array.isArray(d)?d.filter(x=>x&&typeof x.name==='string'&&x.project?.patterns&&x.project?.channels):[];}catch(e){return [];}}
+function persistCustomBreaks(){localStorage.setItem(CUSTOM_BREAKS_KEY,JSON.stringify(customBreaks));}
+function renderCustomBreaks(selected=''){
+ const sel=$('#customBreakSelect');sel.innerHTML='<option value="">CHOOSE A CUSTOM BREAK…</option>';
+ customBreaks.forEach((b,i)=>{const o=document.createElement('option');o.value=String(i);o.textContent=String(i+1).padStart(2,'0')+' · '+b.name;sel.appendChild(o);});
+ if(selected!==''&&customBreaks[+selected])sel.value=String(selected);
+ const has=sel.value!=='';$('#customLoadBtn').disabled=!has;$('#customUpdateBtn').disabled=!has;$('#customDeleteBtn').disabled=!has;
+}
+function selectedCustomIndex(){const v=$('#customBreakSelect').value;return v===''?-1:Number(v);}
+function downloadCustomLibrary(){const blob=new Blob([JSON.stringify({app:'Celluloid Beats',type:'custom-break-library',version:1,breaks:customBreaks},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Celluloid_Beats_My_Breaks.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function initCustomBreaks(){
+ customBreaks=readCustomBreaks();renderCustomBreaks();
+ $('#customBreakSelect').onchange=()=>renderCustomBreaks($('#customBreakSelect').value);
+ $('#customSaveBtn').onclick=()=>{
+  const name=prompt('Nom de ton break :');if(!name||!name.trim())return;
+  const clean=name.trim().slice(0,48),existing=customBreaks.findIndex(x=>x.name.toLowerCase()===clean.toLowerCase());
+  if(existing>=0&&!confirm('Un break porte déjà ce nom. Le remplacer ?'))return;
+  const item={name:clean,updatedAt:new Date().toISOString(),project:projectData()};
+  if(existing>=0)customBreaks[existing]=item;else customBreaks.push(item);
+  persistCustomBreaks();renderCustomBreaks(String(existing>=0?existing:customBreaks.length-1));$('#customBreakStatus').textContent='SAVED · '+clean.toUpperCase();
+ };
+ $('#customLoadBtn').onclick=()=>{
+  const i=selectedCustomIndex();if(i<0)return;
+  try{stop();restoreProjectData(customBreaks[i].project);$('#producerSelect').value='';$('#classicBreakSelect').value='';history=[];historyIndex=-1;rememberHistory();$('#customBreakStatus').textContent='LOADED · '+customBreaks[i].name.toUpperCase();}catch(e){console.error(e);$('#customBreakStatus').textContent='LOAD FAILED';}
+ };
+ $('#customUpdateBtn').onclick=()=>{
+  const i=selectedCustomIndex();if(i<0)return;
+  customBreaks[i].project=projectData();customBreaks[i].updatedAt=new Date().toISOString();persistCustomBreaks();$('#customBreakStatus').textContent='UPDATED · '+customBreaks[i].name.toUpperCase();
+ };
+ $('#customDeleteBtn').onclick=()=>{
+  const i=selectedCustomIndex();if(i<0)return;const name=customBreaks[i].name;
+  if(!confirm('Supprimer « '+name+' » de ta bibliothèque ?'))return;
+  customBreaks.splice(i,1);persistCustomBreaks();renderCustomBreaks();$('#customBreakStatus').textContent='DELETED · '+name.toUpperCase();
+ };
+ $('#customExportBtn').onclick=()=>{try{downloadCustomLibrary();$('#customBreakStatus').textContent='LIBRARY EXPORTED';}catch(e){console.error(e);$('#customBreakStatus').textContent='EXPORT FAILED';}};
+ $('#customImportBtn').onclick=()=>$('#customImportFile').click();
+ $('#customImportFile').onchange=async e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  try{
+   const d=JSON.parse(await f.text()),incoming=Array.isArray(d)?d:d.breaks;
+   if(!Array.isArray(incoming))throw Error('Invalid library');
+   let added=0,replaced=0;
+   incoming.forEach(x=>{
+    if(!x||typeof x.name!=='string'||!x.project?.patterns||!x.project?.channels)return;
+    const item={name:x.name.trim().slice(0,48),updatedAt:x.updatedAt||new Date().toISOString(),project:x.project};
+    if(!item.name)return;const i=customBreaks.findIndex(y=>y.name.toLowerCase()===item.name.toLowerCase());
+    if(i>=0){customBreaks[i]=item;replaced++;}else{customBreaks.push(item);added++;}
+   });
+   persistCustomBreaks();renderCustomBreaks();$('#customBreakStatus').textContent='IMPORTED · '+added+' NEW / '+replaced+' UPDATED';
+  }catch(err){console.error(err);alert('Bibliothèque invalide ou incompatible.');}
+  e.target.value='';
+ };
+}
 let history=[],historyIndex=-1,historyTimer=null,restoringHistory=false;
 function refreshHistoryButtons(){$('#undoBtn').disabled=historyIndex<=0;$('#redoBtn').disabled=historyIndex<0||historyIndex>=history.length-1;}
 function rememberHistory(){if(restoringHistory)return;const snap=JSON.stringify(projectData());if(history[historyIndex]===snap)return;history=history.slice(0,historyIndex+1);history.push(snap);if(history.length>60)history.shift();historyIndex=history.length-1;refreshHistoryButtons();}
@@ -728,7 +804,7 @@ function applyClassicBreak(kind){
 $('#classicBreakSelect').addEventListener('change',e=>{if(e.target.value)applyClassicBreak(e.target.value);});
 S.forEach((m,i)=>{const o=document.createElement('option');o.value=i;o.textContent=String(i+1).padStart(2,'0')+' · '+m.n;$('#producerSelect').appendChild(o);});const savedName=localStorage.getItem('celluloid_selected_producer_name');const savedIndex=localStorage.getItem('celluloid_selected_producer');let savedAt=savedName?S.findIndex(m=>m.n===savedName):-1;if(savedAt<0&&savedIndex!==null&&S[+savedIndex])savedAt=+savedIndex;if(savedAt>=0)$('#producerSelect').value=String(savedAt);$('#producerSelect').onchange=()=>{const m=S[+$('#producerSelect').value];if(m){localStorage.setItem('celluloid_selected_producer',$('#producerSelect').value);localStorage.setItem('celluloid_selected_producer_name',m.n);applyProducerModel(m);}};
 
-loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();rememberHistory();
+loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs();renderSong();buildSoundLab();initCustomBreaks();rememberHistory();
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
