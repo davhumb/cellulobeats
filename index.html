@@ -109,6 +109,25 @@ input[type=range]{accent-color:#d68a43;width:100%}
  .module{padding:8px}.control{min-width:43px}
 }
 
+/* Groove analyzer drawer */
+#grooveAnalyzerBackdrop{position:fixed;inset:0;background:#080806aa;z-index:92;opacity:0;pointer-events:none;transition:opacity .28s}
+#grooveAnalyzerBackdrop.open{opacity:1;pointer-events:auto}
+#grooveAnalyzer{position:fixed;z-index:93;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:#242119;border-left:3px solid #b68b4e;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#e5d5b6}
+#grooveAnalyzer.open{transform:translateX(0)}
+#grooveAnalyzer .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #76684f;padding-bottom:12px;margin-bottom:14px}
+#grooveAnalyzer h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#e5c27e}
+#grooveAnalyzer .lab-section{border:1px solid #61563f;background:#191813;padding:12px;margin:12px 0}
+#grooveAnalyzer .lab-section h3{font:700 12px 'DM Mono',monospace;color:#d4a45e;letter-spacing:1.5px;margin:0 0 12px}
+#grooveAnalyzer .groove-file-label{display:block;text-align:center;padding:13px;border:1px dashed #a88a5b;background:#302a20;color:#edc477;font:700 12px 'DM Mono';cursor:pointer;margin-bottom:9px}
+#grooveAnalyzer audio{width:100%;margin:8px 0}
+#grooveAnalyzer #grooveAnalyzeBtn,#grooveAnalyzer #grooveApplyBtn{width:100%;margin-top:10px}
+#grooveAnalyzer .groove-result{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:10px}
+#grooveAnalyzer .groove-stat{padding:9px;background:#302b22;border:1px solid #65583f}
+#grooveAnalyzer .groove-stat strong{display:block;color:#e8c477;font:800 21px 'Barlow Condensed'}
+#grooveAnalyzer .groove-stat span{font:9px 'DM Mono';color:#b9a986;letter-spacing:1px}
+#grooveAnalyzer .groove-warning{color:#e6b16a;font-size:10px;line-height:1.5;margin-top:9px}
+.groove-analyzing{opacity:.6;pointer-events:none}
+@media(max-width:560px){#grooveAnalyzer{padding:14px 12px 24px}}
 /* Sliding sound laboratory */
 #soundLabBackdrop{position:fixed;inset:0;background:#080806aa;z-index:90;opacity:0;pointer-events:none;transition:opacity .28s}
 #soundLabBackdrop.open{opacity:1;pointer-events:auto}
@@ -154,7 +173,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <div class="brand"><div class="logo"></div><h1>CELLULOÏD DRUMS<small>RHYTHM LABORATORY · MODEL 1976</small></h1></div>
  <div class="header-right">
   <div class="display"><strong id="displayPattern">PATTERN A</strong><span id="displayState">STANDBY</span></div>
-  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
+  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="grooveAnalyzerToggle" aria-expanded="false">GROOVE ↗</button><button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
  </div>
 </header>
 
@@ -266,6 +285,30 @@ input[type=range]{accent-color:#d68a43;width:100%}
 </div>
 
 <div id="soundLabBackdrop"></div>
+<div id="grooveAnalyzerBackdrop"></div>
+<aside id="grooveAnalyzer" aria-hidden="true">
+ <div class="lab-head"><div><h2>◉ GROOVE ANALYZER</h2><div class="note">LISTEN · DECONSTRUCT · REBUILD</div></div><button class="lab-close" id="grooveAnalyzerClose" aria-label="Close">×</button></div>
+ <div class="lab-section">
+  <h3>01 — SOURCE AUDIO</h3>
+  <label class="groove-file-label" for="grooveAudioFile">＋ CHOOSE AN MP3 / AUDIO FILE</label>
+  <input id="grooveAudioFile" type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg" hidden>
+  <div id="grooveFileName" class="note">Aucun fichier sélectionné. Analyse locale dans ton navigateur.</div>
+  <audio id="grooveOriginalPreview" controls hidden></audio>
+  <button id="grooveAnalyzeBtn" class="primary" disabled>ANALYZE GROOVE</button>
+  <p class="note">Prototype : analyse les 30 premières secondes. Le fichier n'est pas envoyé sur un serveur.</p>
+ </div>
+ <div class="lab-section">
+  <h3>02 — ANALYSIS</h3>
+  <div id="grooveAnalysisStatus" class="note" aria-live="polite">En attente d'un fichier audio.</div>
+  <div id="grooveAnalysisResult" class="groove-result" hidden></div>
+ </div>
+ <div class="lab-section">
+  <h3>03 — REBUILD WITH OUR SOUNDS</h3>
+  <p class="note">La machine extrait une estimation des kicks, snares et hats, puis les replace sur 16 pas. Elle utilise tes samples et tes réglages actuels.</p>
+  <button id="grooveApplyBtn" class="primary" disabled>TRANSFER TO A / B / C / D</button>
+  <p class="note">Le transfert remplace les quatre patterns et ajuste le BPM. Ta Song et tes réglages de sons restent intacts. Tu peux annuler avec UNDO.</p>
+ </div>
+</aside>
 <aside id="soundLab" aria-hidden="true">
  <div class="lab-head"><div><h2>▣ SOUND LAB</h2><div class="note">TONE / DYNAMICS / SPACE</div></div><button class="lab-close" id="soundLabClose" aria-label="Close">×</button></div>
  <div class="lab-section"><h3>MASTER FX — GLOBAL</h3>
@@ -339,6 +382,86 @@ function buildSoundLab(){
  controls.forEach(([id,key,min,max,step,fmt])=>{const el=$('#'+id);el.value=key==='masterVol'?state.master:(state.fx[key]??({delay:.12,feedback:.28,reverb:.16,filter:18000,resonance:0,dist:0,comp:1,bits:12,rate:1,crush:0,human:0,gravity:0}[key]));$('#'+id+'Val').textContent=fmt(+el.value);bind(id,v=>{if(key==='masterVol'){state.master=v;if(fxNodes)fxNodes.masterOut.gain.setTargetAtTime(v,state.audio.currentTime,.02);}else{state.fx[key]=v;updateMasterFx();}},fmt);});
 }
 function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
+let grooveAudioBuffer=null,grooveObjectUrl=null,grooveDetected=null,grooveBusy=false;
+function toggleGrooveAnalyzer(open){const yes=open??!$('#grooveAnalyzer').classList.contains('open');$('#grooveAnalyzer').classList.toggle('open',yes);$('#grooveAnalyzerBackdrop').classList.toggle('open',yes);$('#grooveAnalyzer').setAttribute('aria-hidden',String(!yes));$('#grooveAnalyzerToggle').setAttribute('aria-expanded',String(yes));}
+$('#grooveAnalyzerToggle').onclick=()=>toggleGrooveAnalyzer();
+$('#grooveAnalyzerClose').onclick=()=>toggleGrooveAnalyzer(false);
+$('#grooveAnalyzerBackdrop').onclick=()=>toggleGrooveAnalyzer(false);
+$('#grooveAudioFile').onchange=()=>{
+ const f=$('#grooveAudioFile').files?.[0];grooveAudioBuffer=null;grooveDetected=null;$('#grooveApplyBtn').disabled=true;$('#grooveAnalysisResult').hidden=true;$('#grooveAnalyzeBtn').disabled=!f;
+ if(grooveObjectUrl)URL.revokeObjectURL(grooveObjectUrl);grooveObjectUrl=null;
+ if(!f){$('#grooveFileName').textContent='Aucun fichier sélectionné.';$('#grooveOriginalPreview').hidden=true;return;}
+ $('#grooveFileName').textContent=f.name+' · '+(f.size/1048576).toFixed(1)+' MB';
+ grooveObjectUrl=URL.createObjectURL(f);$('#grooveOriginalPreview').src=grooveObjectUrl;$('#grooveOriginalPreview').hidden=false;
+ $('#grooveAnalysisStatus').textContent='Fichier prêt. Lance l’analyse.';
+};
+function grooveBandAnalysis(buffer){
+ const sr=22050,sourceRate=buffer.sampleRate,channels=buffer.numberOfChannels,sourceLength=Math.min(buffer.length,Math.floor(sourceRate*30)),mono=new Float32Array(Math.ceil(sourceLength*sr/sourceRate));
+ const data=Array.from({length:channels},(_,i)=>buffer.getChannelData(i));
+ for(let i=0;i<mono.length;i++){const pos=i*sourceRate/sr,idx=Math.floor(pos),frac=pos-idx;let v=0;for(let c=0;c<channels;c++){const a=data[c][idx]||0,b=data[c][Math.min(idx+1,sourceLength-1)]||0;v+=(a+(b-a)*frac)/channels;}mono[i]=v;}
+ const hop=220,frame=512,frames=Math.max(0,Math.floor((mono.length-frame)/hop)),low=[],mid=[],high=[];
+ let lp150=0,lp2500=0,prev=[0,0,0];
+ const a150=1-Math.exp(-2*Math.PI*150/sr),a2500=1-Math.exp(-2*Math.PI*2500/sr);
+ for(let f=0;f<frames;f++){
+  let sums=[0,0,0];const start=f*hop;
+  for(let j=0;j<frame;j++){const x=mono[start+j];lp150+=a150*(x-lp150);lp2500+=a2500*(x-lp2500);const bands=[lp150,lp2500-lp150,x-lp2500];for(let k=0;k<3;k++)sums[k]+=bands[k]*bands[k];}
+  const rms=sums.map(v=>Math.sqrt(v/frame));low.push(rms[0]);mid.push(rms[1]);high.push(rms[2]);
+ }
+ const flux=[[],[],[]];
+ for(let i=0;i<frames;i++)for(let k=0;k<3;k++)flux[k][i]=Math.max(0,[low,mid,high][k][i]-([low,mid,high][k][i-1]||0));
+ const combined=Array.from({length:frames},(_,i)=>flux[0][i]+flux[1][i]+flux[2][i]);
+ const hopSec=hop/sr,mean=combined.reduce((a,b)=>a+b,0)/Math.max(1,frames);
+ const onset=combined.map((v,i)=>v>mean*1.65&&v>=combined[i-1]&&v>combined[i+1]?v:0);
+ const bpmScores=[];
+ for(let bpm=60;bpm<=180;bpm++){const lag=Math.round((60/bpm)/hopSec);let score=0;for(let i=lag;i<frames;i++)score+=onset[i]*onset[i-lag];bpmScores.push({bpm,score});}
+ bpmScores.sort((a,b)=>b.score-a.score);let bpm=bpmScores[0]?.bpm||92;
+ if(bpm>125&&bpmScores.find(x=>x.bpm===Math.round(bpm/2))?.score>bpmScores[0].score*.72)bpm=Math.round(bpm/2);
+ if(bpm<75&&bpmScores.find(x=>x.bpm===bpm*2)?.score>bpmScores[0].score*.72)bpm*=2;
+ const beat=60/bpm,bar=beat*4,sixteenth=beat/4;
+ const events=[];
+ for(let i=2;i<frames-2;i++){
+  if(!onset[i])continue;
+  const sums=[flux[0][i],flux[1][i],flux[2][i]],total=sums.reduce((a,b)=>a+b,0)||1,ratios=sums.map(x=>x/total);
+  let track=ratios[0]>.38&&ratios[0]>ratios[1]*1.12?'KICK':ratios[2]>.48?'HATS':ratios[1]>.32?'SNARE':'PERCU';
+  const t=i*hopSec;if(t>=bar*4)continue;
+  const strength=Math.min(1,Math.max(.25,onset[i]/Math.max(mean*3,1e-7)));
+  events.push({time:t,track,strength});
+ }
+ let phase=0,best=-1;
+ for(let p=0;p<sixteenth;p+=sixteenth/8){let score=0;events.forEach(e=>{const d=Math.abs(((e.time-p+sixteenth/2)%sixteenth+sixteenth)%sixteenth-sixteenth/2);score+=e.strength*(1-d/(sixteenth/2));});if(score>best){best=score;phase=p;}}
+ const patterns={A:{},B:{},C:{},D:{}},counts={KICK:0,SNARE:0,HATS:0,PERCU:0,ROLLS:0};
+ ['A','B','C','D'].forEach(p=>names.forEach(n=>patterns[p][n]=[]));
+ events.forEach(e=>{
+  let rel=e.time-phase;if(rel<0) return;const barIndex=Math.floor(rel/bar);if(barIndex>3)return;
+  const step=Math.max(0,Math.min(15,Math.round((rel%bar)/sixteenth)));
+  const pattern='ABCD'[barIndex],arr=patterns[pattern][e.track],old=arr.find(x=>x.step===step);
+  if(old)old.velocity=Math.max(old.velocity,e.strength);else arr.push({step,velocity:e.strength});
+  counts[e.track]++;
+ });
+ return {bpm,patterns,counts,events:events.length,duration:sourceLength/sourceRate,confidence:bpmScores[0]?.score?Math.min(99,Math.round(30+70*(bpmScores[0].score/(bpmScores[1]?.score||bpmScores[0].score)))):0};
+}
+$('#grooveAnalyzeBtn').onclick=async()=>{
+ if(grooveBusy)return;const f=$('#grooveAudioFile').files?.[0];if(!f)return;
+ grooveBusy=true;$('#grooveAnalyzeBtn').disabled=true;$('#grooveAnalyzeBtn').textContent='ANALYZING…';$('#grooveAnalysisStatus').textContent='Décodage audio et détection des transitoires…';
+ try{
+  const ctx=audio();const ab=await f.arrayBuffer();grooveAudioBuffer=await ctx.decodeAudioData(ab.slice(0));
+  grooveDetected=grooveBandAnalysis(grooveAudioBuffer);
+  const d=grooveDetected;$('#grooveAnalysisResult').hidden=false;
+  $('#grooveAnalysisResult').innerHTML='<div class="groove-stat"><strong>'+d.bpm+'</strong><span>ESTIMATED BPM</span></div><div class="groove-stat"><strong>'+d.events+'</strong><span>TRANSIENTS FOUND</span></div><div class="groove-stat"><strong>'+d.counts.KICK+'</strong><span>KICK HITS</span></div><div class="groove-stat"><strong>'+d.counts.SNARE+'</strong><span>SNARE HITS</span></div><div class="groove-stat"><strong>'+d.counts.HATS+'</strong><span>HAT HITS</span></div><div class="groove-stat"><strong>'+d.counts.PERCU+'</strong><span>PERCU HITS</span></div>';
+  $('#grooveAnalysisStatus').textContent='Analyse terminée · '+d.duration.toFixed(1)+' s examinées.';
+  $('#grooveApplyBtn').disabled=!d.events;
+ }catch(err){console.error(err);grooveDetected=null;$('#grooveAnalysisStatus').textContent='Analyse impossible : format non décodable ou fichier trop complexe.';$('#grooveApplyBtn').disabled=true;}
+ finally{grooveBusy=false;$('#grooveAnalyzeBtn').disabled=false;$('#grooveAnalyzeBtn').textContent='ANALYZE GROOVE';}
+};
+$('#grooveApplyBtn').onclick=()=>{
+ if(!grooveDetected)return;
+ if(!confirm('Remplacer les patterns A/B/C/D par cette interprétation ? Le BPM sera ajusté. UNDO permettra de revenir en arrière.'))return;
+ stop();['A','B','C','D'].forEach(p=>{state.patterns[p]=JSON.parse(JSON.stringify(grooveDetected.patterns[p]));});
+ state.tempo=grooveDetected.bpm;const tempoKnob=document.querySelector('.knob[data-param="tempo"]');if(tempoKnob)knobSet(tempoKnob,state.tempo);$('#tempoRead').textContent=String(Math.round(state.tempo)).padStart(3,'0');
+ $('#producerSelect').value='';$('#classicBreakSelect').value='';switchPattern('A');renderSong();scheduleSave();rememberHistory();
+ $('#grooveAnalysisStatus').textContent='GROOVE TRANSFERRED · '+grooveDetected.bpm+' BPM · ajuste les patterns à ton goût.';
+ toggleGrooveAnalyzer(false);
+};
 
 function switchPattern(p){if(!['A','B','C','D'].includes(p))return;if(state.playing&&state.jamMode&&!state.songMode){state.pendingPattern=p;$('#jamStatus').textContent='→ '+p+' à la prochaine mesure';document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.toggle('pending',b.dataset.pattern===p));return;}state.pendingPattern=null;state.pattern=p;renderSteps();$('#jamStatus').textContent='Pattern '+p;document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.remove('pending'));}
 $('#jamToggle').onclick=()=>{state.jamMode=!state.jamMode;$('#jamToggle').textContent=state.jamMode?'JAM ON':'JAM OFF';$('#jamToggle').classList.toggle('active',state.jamMode);$('#jamToggle').setAttribute('aria-pressed',String(state.jamMode));$('#jamStatus').textContent=state.jamMode?'Changement calé à la mesure':'Changement direct';};
