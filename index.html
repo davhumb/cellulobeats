@@ -186,6 +186,11 @@ input[type=range]{accent-color:#d68a43;width:100%}
 #livePad .lab-control span{font-size:9px;color:#bfae89}
 #livePad .lab-control output{font-size:10px;text-align:right;color:#e8c477}
 @media(max-width:560px){#livePad{padding:14px 12px 24px}.live-pad-select{gap:3px}.live-instrument{font-size:8px;padding:8px 2px}}
+
+/* Module launchers share the full upper control area */
+.module-launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 12px}
+.module-launchers button{min-height:38px;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1.5px}
+@media(max-width:560px){.module-launchers{gap:6px;margin:8px 0 10px}.module-launchers button{padding:9px 4px;font-size:10px}}
 </style>
 </head>
 <body>
@@ -194,10 +199,15 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <div class="brand"><div class="logo"></div><h1>CELLULOÏD DRUMS<small>RHYTHM LABORATORY · MODEL 1976</small></h1></div>
  <div class="header-right">
   <div class="display"><strong id="displayPattern">PATTERN A</strong><span id="displayState">STANDBY</span></div>
-  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button><button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button><button id="grooveAnalyzerToggle aria-expanded="false">GROOVE ↗</button><button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
+  <button id="undoBtn" title="Annuler" disabled>↶ UNDO</button><button id="redoBtn" title="Rétablir" disabled>↷ REDO</button><button id="projectSaveBtn">SAVE PROJECT</button><button id="projectLoadBtn">LOAD PROJECT</button><input id="projectFile" type="file" accept=".json,application/json" hidden><button id="saveBtn">SAVE</button><button id="resetBtn">RESET</button>
  </div>
 </header>
 
+<nav class="module-launchers" aria-label="Audio modules">
+ <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button>
+ <button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button>
+ <button id="grooveAnalyzerToggle" aria-expanded="false">GROOVE ↗</button>
+</nav>
 <div class="top-controls">
  <section class="module">
   <div class="module-title">Transport <small>MASTER CONTROL</small></div>
