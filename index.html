@@ -154,23 +154,26 @@ input[type=range]{accent-color:#d68a43;width:100%}
 /* Live performance pad — same drawer language as the existing labs */
 #livePadBackdrop{position:fixed;inset:0;background:#080806aa;z-index:94;opacity:0;pointer-events:none;transition:opacity .28s}
 #livePadBackdrop.open{opacity:1;pointer-events:auto}
-#livePad{position:fixed;z-index:95;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:#242119;border-left:3px solid #d87942;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#e5d5b6}
+#livePad{position:fixed;z-index:95;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:linear-gradient(155deg,#302044 0%,#251832 55%,#1b1427 100%);border-left:3px solid #c5ee65;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#eee4f3}
 #livePad.open{transform:translateX(0)}
-#livePad .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #76684f;padding-bottom:12px;margin-bottom:14px}
-#livePad h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#e5c27e}
-#livePad .lab-section{border:1px solid #61563f;background:#191813;padding:12px;margin:12px 0}
-#livePad .lab-section h3{font:700 12px 'DM Mono',monospace;color:#d4a45e;letter-spacing:1.5px;margin:0 0 12px}
-.live-pad-select{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
-.live-instrument{padding:9px 3px;font-size:9px}
-.live-instrument.active{background:linear-gradient(#ed8845,#a84727);border-color:#f0a15e;color:#fff4d8}
-.live-pad-face{margin:14px auto 10px;width:min(100%,330px);aspect-ratio:1.35;border:4px solid #b68b4e;border-radius:16px;background:radial-gradient(ellipse at 50% 30%,#e68a48,#a94c2b 68%,#5a2c20);box-shadow:inset 0 4px 15px #ffd28b55,0 7px 0 #11100d,0 12px 22px #0009;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;transition:filter .06s,transform .06s}
-.live-pad-face span{font:900 clamp(34px,10vw,58px)/1 'Barlow Condensed',sans-serif;letter-spacing:3px;color:#fff0c9;text-shadow:3px 3px #562b1d}
-.live-pad-face small{font:10px 'DM Mono';letter-spacing:2px;color:#ffdda0;margin-top:12px}
-.live-pad-face.hit{filter:brightness(1.35);transform:translateY(3px);box-shadow:inset 0 2px 12px #ffd28b66,0 3px 0 #11100d}
+#livePad .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #655078;padding-bottom:12px;margin-bottom:14px}
+#livePad h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#d4f17c}
+#livePad .lab-section{border:1px solid #59466c;background:#21172d;padding:12px;margin:12px 0;box-shadow:inset 0 1px #e4caff14}
+#livePad .lab-section h3{font:700 12px 'DM Mono',monospace;color:#d4f17c;letter-spacing:1.5px;margin:0 0 12px}
+.live-pad-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.live-pad-face{aspect-ratio:1/1;min-width:0;border:3px solid #8e75a8;border-radius:13px;background:linear-gradient(145deg,#604477,#39264f 72%,#2b1d3d);box-shadow:inset 0 3px 12px #f4dcff24,0 6px 0 #120d19,0 10px 18px #0008;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;transition:filter .06s,transform .06s;position:relative;overflow:hidden}
+.live-pad-face:after{content:'';position:absolute;inset:7px;border:1px solid #ffffff20;border-radius:8px;pointer-events:none}
+.live-pad-face span{font:900 clamp(25px,7vw,42px)/1 'Barlow Condensed',sans-serif;letter-spacing:2px;color:#f7efff;text-shadow:2px 2px #24162e;position:relative;z-index:1}
+.live-pad-face small{font:9px 'DM Mono';letter-spacing:1.5px;color:#d4f17c;position:relative;z-index:1}
+.live-pad-face[data-live-pad="HATS"]{border-color:#d4f17c;background:linear-gradient(145deg,#62743b,#394927 72%,#28351e)}
+.live-pad-face[data-live-pad="KICK"]{border-color:#e9a36d;background:linear-gradient(145deg,#8b4b3b,#603127 72%,#3e211f)}
+.live-pad-face[data-live-pad="PERCU"]{border-color:#74d7c3;background:linear-gradient(145deg,#34766d,#24554f 72%,#183b3a)}
+.live-pad-face[data-live-pad="SNARE"]{border-color:#b99af0;background:linear-gradient(145deg,#7453a0,#4c3675 72%,#30234c)}
+.live-pad-face.hit{filter:brightness(1.55);transform:translateY(4px);box-shadow:inset 0 2px 12px #fff5,0 2px 0 #120d19}
 #livePad .lab-control{display:grid;grid-template-columns:100px 1fr 48px;align-items:center;gap:8px;margin:10px 0}
-#livePad .lab-control span{font-size:9px;color:#bfae89}
-#livePad .lab-control output{font-size:10px;text-align:right;color:#e8c477}
-@media(max-width:560px){#livePad{padding:14px 12px 24px}.live-pad-select{gap:3px}.live-instrument{font-size:8px;padding:8px 2px}}
+#livePad .lab-control span{font-size:9px;color:#c5b5d5}
+#livePad .lab-control output{font-size:10px;text-align:right;color:#d4f17c}
+@media(max-width:560px){#livePad{padding:14px 12px 24px}.live-pad-grid{gap:9px}.live-pad-face{border-radius:10px}.live-pad-face span{font-size:clamp(25px,9vw,38px)}}
 
 /* Module launchers share the full upper control area */
 .module-launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 12px}
@@ -278,13 +281,15 @@ input[type=range]{accent-color:#d68a43;width:100%}
 <aside id="livePad" aria-hidden="true">
  <div class="lab-head"><div><h2>▣ LIVE PAD</h2><div class="note">PLAY BY TOUCH · NO GRID · NO LOOP</div></div><button class="lab-close" id="livePadClose" aria-label="Close">×</button></div>
  <div class="lab-section">
-  <h3>01 — INSTRUMENT</h3>
-  <div class="live-pad-select" id="livePadInstruments"><button class="live-instrument " data-live-instrument="KICK">KICK</button><button class="live-instrument active" data-live-instrument="SNARE">SNARE</button><button class="live-instrument " data-live-instrument="HATS">HATS</button><button class="live-instrument " data-live-instrument="PERCU">PERCU</button><button class="live-instrument " data-live-instrument="ROLLS">ROLLS</button></div>
-  <div class="live-pad-face" id="livePadFace" role="button" tabindex="0" aria-label="Play selected instrument"><span id="livePadName">SNARE</span><small>TAP / HOLD / REPEAT</small></div>
+  <h3>01 — FOUR PAD PERFORMANCE</h3>
+  <div class="live-pad-grid">
+   <div class="live-pad-face" data-live-pad="HATS" role="button" tabindex="0" aria-label="Play hi-hat"><span>HI-HAT</span><small>TAP / REPEAT</small></div>
+   <div class="live-pad-face" data-live-pad="KICK" role="button" tabindex="0" aria-label="Play kick"><span>KICK</span><small>TAP / REPEAT</small></div>
+   <div class="live-pad-face" data-live-pad="PERCU" role="button" tabindex="0" aria-label="Play percussion"><span>PERCU</span><small>TAP / REPEAT</small></div>
+   <div class="live-pad-face" data-live-pad="SNARE" role="button" tabindex="0" aria-label="Play snare"><span>SNARE</span><small>TAP / REPEAT</small></div>
+  </div>
   <label class="lab-control"><span>TOUCH LEVEL</span><input id="livePadLevel" type="range" min="0.15" max="1" step="0.01" value="0.85"><output id="livePadLevelVal">85%</output></label>
-  <p class="note">Chaque toucher déclenche un son indépendant. Tu peux enchaîner les frappes rapidement, même pendant la lecture du séquenceur.</p>
- </div>
- <div class="lab-section">
+  <p class="note">Chaque pad déclenche son instrument indépendamment. Tu peux jouer plusieurs sons à la suite, même pendant la lecture du séquenceur.</p>
   <h3>02 — MIDI INPUT</h3>
   <button id="liveMidiConnect" class="primary">CONNECT MIDI CONTROLLER</button>
   <div id="liveMidiStatus" class="note">Optionnel · Web MIDI selon le navigateur et le contrôleur.</div>
@@ -388,17 +393,17 @@ function buildSoundLab(){
 }
 function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');if(yes&&$('#livePad')?.classList.contains('open'))toggleLivePad(false);$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
 /* LIVE PAD */
-let liveInstrument='SNARE',liveMidiAccess=null;
+let liveMidiAccess=null;
 function toggleLivePad(open){const yes=open??!$('#livePad').classList.contains('open');if(yes){if($('#soundLab')?.classList.contains('open'))toggleSoundLab(false);}$('#livePad').classList.toggle('open',yes);$('#livePadBackdrop').classList.toggle('open',yes);$('#livePad').setAttribute('aria-hidden',String(!yes));$('#livePadToggle').setAttribute('aria-expanded',String(yes));}
 $('#livePadToggle').onclick=()=>toggleLivePad();
 $('#livePadClose').onclick=()=>toggleLivePad(false);
 $('#livePadBackdrop').onclick=()=>toggleLivePad(false);
-document.querySelectorAll('[data-live-instrument]').forEach(b=>b.onclick=()=>{liveInstrument=b.dataset.liveInstrument;document.querySelectorAll('[data-live-instrument]').forEach(x=>x.classList.toggle('active',x===b));$('#livePadName').textContent=liveInstrument;});
 $('#livePadLevel').oninput=e=>$('#livePadLevelVal').textContent=Math.round(+e.target.value*100)+'%';
-async function liveHit(instrument,velocity=.85){if(!names.includes(instrument))return;try{const ctx=await ensureAudioGraph();if(ctx.state==='suspended')await ctx.resume();synth(instrument,ctx.currentTime+.004,Math.max(.05,Math.min(1.25,velocity)));const face=$('#livePadFace');face.classList.add('hit');clearTimeout(face._hitTimer);face._hitTimer=setTimeout(()=>face.classList.remove('hit'),75);}catch(e){console.error(e);$('#liveMidiStatus').textContent='Audio indisponible : '+e.message;}}
-const liveFace=$('#livePadFace');
-liveFace.addEventListener('pointerdown',e=>{e.preventDefault();liveFace.setPointerCapture(e.pointerId);const pressure=e.pressure>0?e.pressure:.85;liveHit(liveInstrument,pressure*(+$('#livePadLevel').value));});
-liveFace.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();liveHit(liveInstrument,+$('#livePadLevel').value);}});
+async function liveHit(instrument,velocity=.85){if(!names.includes(instrument))return;try{const ctx=await ensureAudioGraph();if(ctx.state==='suspended')await ctx.resume();synth(instrument,ctx.currentTime+.004,Math.max(.05,Math.min(1.25,velocity)));const face=document.querySelector('[data-live-pad="'+instrument+'"]');if(face){face.classList.add('hit');clearTimeout(face._hitTimer);face._hitTimer=setTimeout(()=>face.classList.remove('hit'),75);}}catch(e){console.error(e);$('#liveMidiStatus').textContent='Audio indisponible : '+e.message;}}
+document.querySelectorAll('[data-live-pad]').forEach(face=>{
+ face.addEventListener('pointerdown',e=>{e.preventDefault();face.setPointerCapture(e.pointerId);const pressure=e.pressure>0?e.pressure:.85;liveHit(face.dataset.livePad,pressure*(+$('#livePadLevel').value));});
+ face.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();liveHit(face.dataset.livePad,+$('#livePadLevel').value);}});
+});
 $('#liveMidiConnect').onclick=async()=>{
  if(!navigator.requestMIDIAccess){$('#liveMidiStatus').textContent='Web MIDI indisponible dans ce navigateur. Utilise le pad tactile.';return;}
  try{liveMidiAccess=await navigator.requestMIDIAccess();const map={36:'KICK',38:'SNARE',42:'HATS',39:'PERCU',46:'ROLLS'};
