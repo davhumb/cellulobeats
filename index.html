@@ -457,7 +457,7 @@ function updateMasterFx(){
 function driveCurve(amount){const n=1024,c=new Float32Array(n),k=amount*24;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=k?Math.tanh(x*(1+k))/Math.tanh(1+k):x;}return c;}
 
 function synth(n,when,velocity=1){
- const ctx=audio(),ch=state.channels[n],gain=ctx.createGain();gain.connect(channelBuses[n].input);
+ const ctx=audio();if(!state.playing)wakeAudioProcessing();const ch=state.channels[n],gain=ctx.createGain();gain.connect(channelBuses[n].input);
  const attack=.003,level=Math.max(.0001,Math.min(1.25,velocity));
  let dur=.09+ch.decay*.55;
  if(state.samples[n]&&state.samples[n]!=='__demo'){
