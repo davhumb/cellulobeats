@@ -394,7 +394,7 @@ $('#livePadClose').onclick=()=>toggleLivePad(false);
 $('#livePadBackdrop').onclick=()=>toggleLivePad(false);
 document.querySelectorAll('[data-live-instrument]').forEach(b=>b.onclick=()=>{liveInstrument=b.dataset.liveInstrument;document.querySelectorAll('[data-live-instrument]').forEach(x=>x.classList.toggle('active',x===b));$('#livePadName').textContent=liveInstrument;});
 $('#livePadLevel').oninput=e=>$('#livePadLevelVal').textContent=Math.round(+e.target.value*100)+'%';
-function liveHit(instrument,velocity=.85){if(!names.includes(instrument))return;const ctx=audio();if(ctx.state==='suspended')ctx.resume();synth(instrument,ctx.currentTime+.004,Math.max(.05,Math.min(1.25,velocity)));const face=$('#livePadFace');face.classList.add('hit');clearTimeout(face._hitTimer);face._hitTimer=setTimeout(()=>face.classList.remove('hit'),75);}
+async function liveHit(instrument,velocity=.85){if(!names.includes(instrument))return;try{const ctx=await ensureAudioGraph();if(ctx.state==='suspended')await ctx.resume();synth(instrument,ctx.currentTime+.004,Math.max(.05,Math.min(1.25,velocity)));const face=$('#livePadFace');face.classList.add('hit');clearTimeout(face._hitTimer);face._hitTimer=setTimeout(()=>face.classList.remove('hit'),75);}catch(e){console.error(e);$('#liveMidiStatus').textContent='Audio indisponible : '+e.message;}}
 const liveFace=$('#livePadFace');
 liveFace.addEventListener('pointerdown',e=>{e.preventDefault();liveFace.setPointerCapture(e.pointerId);const pressure=e.pressure>0?e.pressure:.85;liveHit(liveInstrument,pressure*(+$('#livePadLevel').value));});
 liveFace.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();liveHit(liveInstrument,+$('#livePadLevel').value);}});
@@ -414,41 +414,34 @@ $('#clearPattern').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n
 $('#clearAll').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=[]);renderSteps();scheduleSave();};
 $('#allOn').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=n==='HATS'?[...Array(16).keys()]:n==='KICK'?[0,3,6,8,11,14]:n==='SNARE'?[4,12]:n==='ROLLS'?[15]:[2,7,10,14]);renderSteps();scheduleSave();};
 $('#randomize').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=Array.from({length:16},(_,i)=>i).filter(()=>Math.random()<(n==='HATS'?.55:n==='KICK'?.22:n==='SNARE'?.13:.12)));renderSteps();scheduleSave();};
-let fxNodes=null,channelBuses={};
-function makeChannelBus(ctx,n){const input=ctx.createGain(),filter=ctx.createBiquadFilter(),drive=ctx.createWaveShaper(),crusher=ctx.createScriptProcessor(512,2,2),pan=ctx.createStereoPanner(),out=ctx.createGain(),delaySend=ctx.createGain(),reverbSend=ctx.createGain();filter.type='lowpass';input.connect(filter);filter.connect(drive);drive.connect(crusher);crusher.connect(pan);pan.connect(out);out.connect(fxNodes.input);pan.connect(delaySend);delaySend.connect(fxNodes.delay);pan.connect(reverbSend);reverbSend.connect(fxNodes.verb);let held=[0,0],phase=[0,0];crusher.onaudioprocess=e=>{const c=state.channels[n],mix=c.crush||0,levels=Math.pow(2,(c.bits||10)-1),rate=c.rate||1;for(let ch=0;ch<e.outputBuffer.numberOfChannels;ch++){const src=e.inputBuffer.getChannelData(ch),dst=e.outputBuffer.getChannelData(ch);for(let i=0;i<src.length;i++){if(phase[ch]%rate===0)held[ch]=Math.round(src[i]*levels)/levels;dst[i]=src[i]*(1-mix)+held[ch]*mix;phase[ch]++;}}};channelBuses[n]={input,filter,drive,crusher,pan,out,delaySend,reverbSend};updateChannelFx(n);}
-function updateChannelFx(n){const b=channelBuses[n];if(!b)return;const c=state.channels[n],now=state.audio.currentTime;b.filter.frequency.setTargetAtTime(c.filter||18000,now,.02);b.filter.Q.setTargetAtTime(c.resonance||0,now,.02);b.drive.curve=driveCurve(c.drive||0);b.drive.oversample='2x';b.pan.pan.setTargetAtTime(c.pan||0,now,.02);b.out.gain.setTargetAtTime(c.volume??.8,now,.02);b.delaySend.gain.setTargetAtTime(c.delay||0,now,.02);b.reverbSend.gain.setTargetAtTime(c.reverb||0,now,.02);}
-function audio(){
- if(!state.audio){
-  const ctx=state.audio=new (window.AudioContext||window.webkitAudioContext)();
+let fxNodes=null,channelBuses={},audioGraphPromise=null;
+function audio(){if(!state.audio)state.audio=new (window.AudioContext||window.webkitAudioContext)();if(state.audio.state==='suspended')state.audio.resume();return state.audio;}
+async function ensureAudioGraph(){
+ const ctx=audio();if(fxNodes)return ctx;if(audioGraphPromise){await audioGraphPromise;return ctx;}
+ audioGraphPromise=(async()=>{
+  if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')throw new Error('AudioWorklet indisponible dans ce navigateur.');
+  await ctx.audioWorklet.addModule('crusher-worklet.js?v=1');
   const input=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),delayWet=ctx.createGain(),verb=ctx.createConvolver(),verbWet=ctx.createGain();
-  const masterFilter=ctx.createBiquadFilter(),masterDrive=ctx.createWaveShaper(),masterComp=ctx.createDynamicsCompressor(),crusher=ctx.createScriptProcessor(1024,2,2),masterOut=ctx.createGain();
+  const masterFilter=ctx.createBiquadFilter(),masterDrive=ctx.createWaveShaper(),masterComp=ctx.createDynamicsCompressor(),crusher=new AudioWorkletNode(ctx,'celluloid-crusher',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'}),masterOut=ctx.createGain();
   delay.delayTime.value=.23;input.connect(dry);dry.connect(masterFilter);
   const masterDelaySend=ctx.createGain(),masterVerbSend=ctx.createGain();input.connect(masterDelaySend);masterDelaySend.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(masterFilter);
   const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.7);}
   verb.buffer=ir;masterVerbSend.connect(verb);verb.connect(verbWet);verbWet.connect(masterFilter);
   masterFilter.type='lowpass';masterOut.gain.value=state.master;masterFilter.connect(masterDrive);masterDrive.connect(masterComp);masterComp.connect(crusher);crusher.connect(masterOut);masterOut.connect(ctx.destination);
-  let holdL=0,holdR=0,phaseL=0,phaseR=0;
-  crusher.onaudioprocess=e=>{
-   const mix=state.fx.crush||0,bits=state.fx.bits||12,levels=Math.pow(2,bits-1),rate=state.fx.rate||1;
-   for(let c=0;c<e.outputBuffer.numberOfChannels;c++){
-    const src=e.inputBuffer.getChannelData(c),dst=e.outputBuffer.getChannelData(c);
-    let held=c===0?holdL:holdR,phase=c===0?phaseL:phaseR;
-    for(let i=0;i<src.length;i++){if(phase%rate===0)held=Math.round(src[i]*levels)/levels;dst[i]=src[i]*(1-mix)+held*mix;phase++;}
-    if(c===0){holdL=held;phaseL=phase;}else{holdR=held;phaseR=phase;}
-   }
-  };
-  fxNodes={input,delay,feedback,delayWet,masterDelaySend,verb,verbWet,masterVerbSend,masterFilter,masterDrive,masterComp,masterOut};
+  fxNodes={input,delay,feedback,delayWet,masterDelaySend,verb,verbWet,masterVerbSend,masterFilter,masterDrive,masterComp,masterCrusher:crusher,masterOut};
   names.forEach(n=>makeChannelBus(ctx,n));updateMasterFx();
- }
- if(state.audio.state==='suspended')state.audio.resume();return state.audio;
+ })();
+ try{await audioGraphPromise;}catch(e){audioGraphPromise=null;throw e;}return ctx;
 }
+function makeChannelBus(ctx,n){const input=ctx.createGain(),filter=ctx.createBiquadFilter(),drive=ctx.createWaveShaper(),crusher=new AudioWorkletNode(ctx,'celluloid-crusher',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'}),pan=ctx.createStereoPanner(),out=ctx.createGain(),delaySend=ctx.createGain(),reverbSend=ctx.createGain();filter.type='lowpass';input.connect(filter);filter.connect(drive);drive.connect(crusher);crusher.connect(pan);pan.connect(out);out.connect(fxNodes.input);pan.connect(delaySend);delaySend.connect(fxNodes.delay);pan.connect(reverbSend);reverbSend.connect(fxNodes.verb);channelBuses[n]={input,filter,drive,crusher,pan,out,delaySend,reverbSend};updateChannelFx(n);}
+function updateChannelFx(n){const b=channelBuses[n];if(!b)return;const c=state.channels[n],now=state.audio.currentTime;b.filter.frequency.setTargetAtTime(c.filter||18000,now,.02);b.filter.Q.setTargetAtTime(c.resonance||0,now,.02);b.drive.curve=driveCurve(c.drive||0);b.drive.oversample='2x';b.crusher.port.postMessage({mix:c.crush||0,bits:c.bits||10,rate:c.rate||1});b.pan.pan.setTargetAtTime(c.pan||0,now,.02);b.out.gain.setTargetAtTime(c.volume??.8,now,.02);b.delaySend.gain.setTargetAtTime(c.delay||0,now,.02);b.reverbSend.gain.setTargetAtTime(c.reverb||0,now,.02);}
 function updateMasterFx(){
  if(!fxNodes)return;
  const f=state.fx;
  fxNodes.delayWet.gain.value=1;fxNodes.masterDelaySend.gain.value=f.delay||0;fxNodes.feedback.gain.value=f.feedback??.28;fxNodes.verbWet.gain.value=1;fxNodes.masterVerbSend.gain.value=f.reverb||0;fxNodes.delay.delayTime.setTargetAtTime(.12+(f.gravity||0)*.22,state.audio.currentTime,.03);
  fxNodes.masterFilter.frequency.setTargetAtTime(f.filter||18000,state.audio.currentTime,.025);fxNodes.masterFilter.Q.setTargetAtTime(f.resonance||0,state.audio.currentTime,.025);fxNodes.masterOut.gain.setTargetAtTime(state.master,state.audio.currentTime,.02);
- fxNodes.masterDrive.curve=driveCurve(f.dist||0);fxNodes.masterDrive.oversample='4x';
+ fxNodes.masterDrive.curve=driveCurve(f.dist||0);fxNodes.masterDrive.oversample='4x';fxNodes.masterCrusher.port.postMessage({mix:f.crush||0,bits:f.bits||12,rate:f.rate||1});
  fxNodes.masterComp.threshold.value=-24+(f.comp??1)*22;fxNodes.masterComp.knee.value=12;
  fxNodes.masterComp.ratio.value=1+(f.comp??1)*7;fxNodes.masterComp.attack.value=.008;fxNodes.masterComp.release.value=.16;
 }
@@ -599,7 +592,7 @@ function tick(){
  $('#displayState').textContent='RUNNING';
  let delay=Math.max(5,(nextTime-ctx.currentTime)*1000-20);state.timer=setTimeout(tick,delay);
 }
-function play(){if(state.playing)return;audio();state.playing=true;state.step=0;nextTime=audio().currentTime+.05;$('#playBtn').classList.add('active');tick();}
+async function play(){if(state.playing)return;try{const ctx=await ensureAudioGraph();await ctx.resume();if(state.playing)return;state.playing=true;state.step=0;nextTime=ctx.currentTime+.05;$('#playBtn').classList.add('active');tick();}catch(e){console.error(e);$('#displayState').textContent='AUDIO ERROR';alert('Impossible de démarrer le moteur audio : '+e.message);}}
 function stop(){state.playing=false;state.songMode=false;state.pendingPattern=null;clearTimeout(state.timer);state.fillPending=false;state.fillActive=false;state.fillSolo=false;state.fillHits=null;$('#playBtn').classList.remove('active');$('#displayState').textContent='STANDBY';renderSteps();if(state.exporting&&!state.exportFinishTimer)state.exportFinishTimer=setTimeout(finishWavExport,1800);}
 $('#playBtn').onclick=play;$('#stopBtn').onclick=stop;
 $('#tempoRead').textContent='092';
@@ -658,7 +651,7 @@ async function exportSongWav(){
  const button=$('#exportWav'),previousLoop=state.songLoop;button.disabled=true;button.textContent='PRÉPARATION…';$('#exportStatus').textContent='Chargement des sons…';
  try{
   for(const n of names){const url=state.samples[n];if(url&&url!=='__demo'&&!sampleBuffers[url]){const b=await fetchSample(url);if(b)sampleBuffers[url]=b;}}
-  stop();const ctx=audio();await ctx.resume();
+  stop();const ctx=await ensureAudioGraph();await ctx.resume();
   exportChunks=[];exportProcessor=ctx.createScriptProcessor(4096,2,2);exportMute=ctx.createGain();exportMute.gain.value=0;
   exportProcessor.onaudioprocess=e=>{const l=new Float32Array(e.inputBuffer.getChannelData(0)),r=new Float32Array(e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):e.inputBuffer.getChannelData(0));exportChunks.push([l,r]);};
   fxNodes.masterOut.connect(exportProcessor);exportProcessor.connect(exportMute);exportMute.connect(ctx.destination);
