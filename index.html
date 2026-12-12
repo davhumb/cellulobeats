@@ -414,10 +414,8 @@ $('#clearPattern').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n
 $('#clearAll').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=[]);renderSteps();scheduleSave();};
 $('#allOn').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=n==='HATS'?[...Array(16).keys()]:n==='KICK'?[0,3,6,8,11,14]:n==='SNARE'?[4,12]:n==='ROLLS'?[15]:[2,7,10,14]);renderSteps();scheduleSave();};
 $('#randomize').onclick=()=>{names.forEach(n=>state.patterns[state.pattern][n]=Array.from({length:16},(_,i)=>i).filter(()=>Math.random()<(n==='HATS'?.55:n==='KICK'?.22:n==='SNARE'?.13:.12)));renderSteps();scheduleSave();};
-let fxNodes=null,channelBuses={},audioProcessTimer=null,audioProcessingActive=false;
-function setAudioProcessingActive(active){if(!fxNodes||audioProcessingActive===active)return;audioProcessingActive=active;for(const n of names){const b=channelBuses[n];if(!b)continue;b.drive.disconnect();if(active){b.drive.connect(b.crusher);b.crusher.connect(b.pan);}else{b.drive.connect(b.pan);b.crusher.disconnect();}}fxNodes.masterComp.disconnect();if(active){fxNodes.masterComp.connect(fxNodes.crusher);fxNodes.crusher.connect(fxNodes.masterOut);}else{fxNodes.masterComp.connect(fxNodes.masterOut);fxNodes.crusher.disconnect();}}
-function wakeAudioProcessing(){clearTimeout(audioProcessTimer);setAudioProcessingActive(true);if(!state.playing)audioProcessTimer=setTimeout(()=>{if(!state.playing)setAudioProcessingActive(false);},2200);}
-function makeChannelBus(ctx,n){const input=ctx.createGain(),filter=ctx.createBiquadFilter(),drive=ctx.createWaveShaper(),crusher=ctx.createScriptProcessor(512,2,2),pan=ctx.createStereoPanner(),out=ctx.createGain(),delaySend=ctx.createGain(),reverbSend=ctx.createGain();filter.type='lowpass';input.connect(filter);filter.connect(drive);drive.connect(pan);pan.connect(out);out.connect(fxNodes.input);pan.connect(delaySend);delaySend.connect(fxNodes.delay);pan.connect(reverbSend);reverbSend.connect(fxNodes.verb);let held=[0,0],phase=[0,0];crusher.onaudioprocess=e=>{const c=state.channels[n],mix=c.crush||0,levels=Math.pow(2,(c.bits||10)-1),rate=c.rate||1;for(let ch=0;ch<e.outputBuffer.numberOfChannels;ch++){const src=e.inputBuffer.getChannelData(ch),dst=e.outputBuffer.getChannelData(ch);for(let i=0;i<src.length;i++){if(phase[ch]%rate===0)held[ch]=Math.round(src[i]*levels)/levels;dst[i]=src[i]*(1-mix)+held[ch]*mix;phase[ch]++;}}};channelBuses[n]={input,filter,drive,crusher,pan,out,delaySend,reverbSend};updateChannelFx(n);}
+let fxNodes=null,channelBuses={};
+function makeChannelBus(ctx,n){const input=ctx.createGain(),filter=ctx.createBiquadFilter(),drive=ctx.createWaveShaper(),crusher=ctx.createScriptProcessor(512,2,2),pan=ctx.createStereoPanner(),out=ctx.createGain(),delaySend=ctx.createGain(),reverbSend=ctx.createGain();filter.type='lowpass';input.connect(filter);filter.connect(drive);drive.connect(crusher);crusher.connect(pan);pan.connect(out);out.connect(fxNodes.input);pan.connect(delaySend);delaySend.connect(fxNodes.delay);pan.connect(reverbSend);reverbSend.connect(fxNodes.verb);let held=[0,0],phase=[0,0];crusher.onaudioprocess=e=>{const c=state.channels[n],mix=c.crush||0,levels=Math.pow(2,(c.bits||10)-1),rate=c.rate||1;for(let ch=0;ch<e.outputBuffer.numberOfChannels;ch++){const src=e.inputBuffer.getChannelData(ch),dst=e.outputBuffer.getChannelData(ch);for(let i=0;i<src.length;i++){if(phase[ch]%rate===0)held[ch]=Math.round(src[i]*levels)/levels;dst[i]=src[i]*(1-mix)+held[ch]*mix;phase[ch]++;}}};channelBuses[n]={input,filter,drive,crusher,pan,out,delaySend,reverbSend};updateChannelFx(n);}
 function updateChannelFx(n){const b=channelBuses[n];if(!b)return;const c=state.channels[n],now=state.audio.currentTime;b.filter.frequency.setTargetAtTime(c.filter||18000,now,.02);b.filter.Q.setTargetAtTime(c.resonance||0,now,.02);b.drive.curve=driveCurve(c.drive||0);b.drive.oversample='2x';b.pan.pan.setTargetAtTime(c.pan||0,now,.02);b.out.gain.setTargetAtTime(c.volume??.8,now,.02);b.delaySend.gain.setTargetAtTime(c.delay||0,now,.02);b.reverbSend.gain.setTargetAtTime(c.reverb||0,now,.02);}
 function audio(){
  if(!state.audio){
@@ -429,7 +427,7 @@ function audio(){
   const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.7);}
   verb.buffer=ir;masterVerbSend.connect(verb);verb.connect(verbWet);verbWet.connect(masterFilter);
-  masterFilter.type='lowpass';masterOut.gain.value=state.master;masterFilter.connect(masterDrive);masterDrive.connect(masterComp);masterComp.connect(masterOut);masterOut.connect(ctx.destination);
+  masterFilter.type='lowpass';masterOut.gain.value=state.master;masterFilter.connect(masterDrive);masterDrive.connect(masterComp);masterComp.connect(crusher);crusher.connect(masterOut);masterOut.connect(ctx.destination);
   let holdL=0,holdR=0,phaseL=0,phaseR=0;
   crusher.onaudioprocess=e=>{
    const mix=state.fx.crush||0,bits=state.fx.bits||12,levels=Math.pow(2,bits-1),rate=state.fx.rate||1;
@@ -457,7 +455,7 @@ function updateMasterFx(){
 function driveCurve(amount){const n=1024,c=new Float32Array(n),k=amount*24;for(let i=0;i<n;i++){const x=i*2/n-1;c[i]=k?Math.tanh(x*(1+k))/Math.tanh(1+k):x;}return c;}
 
 function synth(n,when,velocity=1){
- const ctx=audio();if(!state.playing)wakeAudioProcessing();const ch=state.channels[n],gain=ctx.createGain();gain.connect(channelBuses[n].input);
+ const ctx=audio(),ch=state.channels[n],gain=ctx.createGain();gain.connect(channelBuses[n].input);
  const attack=.003,level=Math.max(.0001,Math.min(1.25,velocity));
  let dur=.09+ch.decay*.55;
  if(state.samples[n]&&state.samples[n]!=='__demo'){
@@ -601,8 +599,8 @@ function tick(){
  $('#displayState').textContent='RUNNING';
  let delay=Math.max(5,(nextTime-ctx.currentTime)*1000-20);state.timer=setTimeout(tick,delay);
 }
-function play(){if(state.playing)return;audio();clearTimeout(audioProcessTimer);setAudioProcessingActive(true);state.playing=true;state.step=0;nextTime=audio().currentTime+.05;$('#playBtn').classList.add('active');tick();}
-function stop(){state.playing=false;clearTimeout(audioProcessTimer);audioProcessTimer=setTimeout(()=>{if(!state.playing)setAudioProcessingActive(false);},2200);state.songMode=false;state.pendingPattern=null;clearTimeout(state.timer);state.fillPending=false;state.fillActive=false;state.fillSolo=false;state.fillHits=null;$('#playBtn').classList.remove('active');$('#displayState').textContent='STANDBY';renderSteps();if(state.exporting&&!state.exportFinishTimer)state.exportFinishTimer=setTimeout(finishWavExport,1800);}
+function play(){if(state.playing)return;audio();state.playing=true;state.step=0;nextTime=audio().currentTime+.05;$('#playBtn').classList.add('active');tick();}
+function stop(){state.playing=false;state.songMode=false;state.pendingPattern=null;clearTimeout(state.timer);state.fillPending=false;state.fillActive=false;state.fillSolo=false;state.fillHits=null;$('#playBtn').classList.remove('active');$('#displayState').textContent='STANDBY';renderSteps();if(state.exporting&&!state.exportFinishTimer)state.exportFinishTimer=setTimeout(finishWavExport,1800);}
 $('#playBtn').onclick=play;$('#stopBtn').onclick=stop;
 $('#tempoRead').textContent='092';
 function songPattern(item){return typeof item==='string'?item:(item?.pattern||'A');}
