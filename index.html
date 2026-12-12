@@ -112,20 +112,24 @@ input[type=range]{accent-color:#d68a43;width:100%}
 /* Sliding sound laboratory */
 #soundLabBackdrop{position:fixed;inset:0;background:#080806aa;z-index:90;opacity:0;pointer-events:none;transition:opacity .28s}
 #soundLabBackdrop.open{opacity:1;pointer-events:auto}
-#soundLab{position:fixed;z-index:91;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:#242119;border-left:3px solid #b68b4e;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#e5d5b6}
+#soundLab{position:fixed;z-index:91;top:0;right:0;height:100dvh;width:min(460px,94vw);overflow:auto;background:linear-gradient(155deg,#1b3d40 0%,#153034 52%,#102629 100%);border-left:3px solid #e18b4c;box-shadow:-18px 0 50px #000b;padding:18px 18px 30px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#dce7d7}
 #soundLab.open{transform:translateX(0)}
-#soundLab .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #76684f;padding-bottom:12px;margin-bottom:14px}
-#soundLab h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#e5c27e}
+#soundLab .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #527879;padding-bottom:12px;margin-bottom:14px}
+#soundLab h2{font:700 19px 'Barlow Condensed',sans-serif;letter-spacing:2px;margin:0;color:#f0b16c}
 #soundLab .lab-close{font-size:20px;padding:4px 11px}
-#soundLab .lab-section{border:1px solid #61563f;background:#191813;padding:12px;margin:12px 0}
-#soundLab .lab-section h3{font:700 12px 'DM Mono',monospace;color:#d4a45e;letter-spacing:1.5px;margin:0 0 12px}
-#soundLab .lab-track{padding:10px 0;border-top:1px dashed #504936}
+#soundLab .lab-section{border:1px solid #42696b;background:#10282b;padding:12px;margin:12px 0;box-shadow:inset 0 1px #8ab1a522}
+#soundLab .lab-section h3{font:700 12px 'DM Mono',monospace;color:#e7a466;letter-spacing:1.5px;margin:0 0 12px}
+#soundLab .lab-track{padding:10px 0;border-top:1px dashed #416365}
 #soundLab .lab-track:first-of-type{border-top:0}
-#soundLab .lab-track strong{font:700 12px 'DM Mono',monospace;display:block;margin-bottom:8px}
-#soundLab label.lab-control{display:grid;grid-template-columns:78px 1fr 48px;align-items:center;gap:8px;font:10px 'DM Mono',monospace;color:#c5b795;margin:8px 0}
-#soundLab input[type=range]{width:100%;accent-color:#c58d4c}
-#soundLab output{font:10px 'DM Mono',monospace;text-align:right;color:#e9c27d}
-#soundLab .lab-foot{font:10px 'DM Mono',monospace;color:#988b70;line-height:1.5;margin-top:12px}
+#soundLab .lab-track strong{font:700 12px 'DM Mono',monospace;display:block;margin-bottom:8px;color:#d9e7d8}
+#soundLab label.lab-control{display:grid;grid-template-columns:88px 1fr 48px;align-items:center;gap:8px;font:10px 'DM Mono',monospace;color:#c5d8ce;margin:8px 0}
+#soundLab .lab-help{display:inline-block;cursor:help;color:#f0bd83;text-decoration:underline dotted;text-underline-offset:3px;touch-action:manipulation}
+#soundLab .lab-help:focus-visible{outline:1px solid #f0bd83;outline-offset:3px}
+#soundLab input[type=range]{width:100%;accent-color:#e18b4c}
+#soundLab output{font:10px 'DM Mono',monospace;text-align:right;color:#f0bd83}
+#soundLab .lab-foot{font:10px 'DM Mono',monospace;color:#9ebbb1;line-height:1.5;margin-top:12px}
+#labTooltip{position:fixed;z-index:300;max-width:min(270px,calc(100vw - 24px));padding:10px 12px;background:#f0d7ad;color:#173236;border:1px solid #e18b4c;border-radius:5px;box-shadow:0 5px 18px #0009;font:11px/1.5 'DM Mono',monospace;pointer-events:none}
+#labTooltip[hidden]{display:none}
 @media(max-width:600px){#soundLab{padding:14px 12px 24px}#soundLab label.lab-control{grid-template-columns:65px 1fr 42px;gap:5px}}
 
 
@@ -290,21 +294,21 @@ input[type=range]{accent-color:#d68a43;width:100%}
 <aside id="soundLab" aria-hidden="true">
  <div class="lab-head"><div><h2>▣ SOUND LAB</h2><div class="note">TONE / DYNAMICS / SPACE</div></div><button class="lab-close" id="soundLabClose" aria-label="Close">×</button></div>
  <div class="lab-section"><h3>MASTER FX — GLOBAL</h3>
-  <label class="lab-control"><span>DELAY</span><input id="fxDelay" type="range" min="0" max="0.65" step="0.01"><output id="fxDelayVal"></output></label>
-  <label class="lab-control"><span>FEEDBACK</span><input id="fxFeedback" type="range" min="0" max="0.88" step="0.01"><output id="fxFeedbackVal"></output></label>
-  <label class="lab-control"><span>REVERB</span><input id="fxReverb" type="range" min="0" max="0.7" step="0.01"><output id="fxReverbVal"></output></label>
-  <label class="lab-control"><span>FILTER</span><input id="fxFilter" type="range" min="200" max="20000" step="50"><output id="fxFilterVal"></output></label>
-  <label class="lab-control"><span>RESONANCE</span><input id="fxResonance" type="range" min="0" max="18" step="0.1"><output id="fxResonanceVal"></output></label>
-  <label class="lab-control"><span>HUMAN</span><input id="fxHuman" type="range" min="0" max="0.25" step="0.005"><output id="fxHumanVal"></output></label>
-  <label class="lab-control"><span>GRAVITY</span><input id="fxGravity" type="range" min="0" max="1" step="0.01"><output id="fxGravityVal"></output></label>
-  <label class="lab-control"><span>MASTER VOL</span><input id="fxMasterVol" type="range" min="0" max="1" step="0.01"><output id="fxMasterVolVal"></output></label>
-  <label class="lab-control"><span>DISTORTION</span><input id="fxDist" type="range" min="0" max="1" step="0.01"><output id="fxDistVal"></output></label>
-  <label class="lab-control"><span>COMPRESS</span><input id="fxComp" type="range" min="0" max="1" step="0.01"><output id="fxCompVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Dose du signal envoyée dans l’écho. À zéro, aucun écho ; plus la valeur monte, plus l’écho est présent.">DELAY</span><input id="fxDelay" type="range" min="0" max="0.65" step="0.01"><output id="fxDelayVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Quantité de signal renvoyée dans le délai : règle le nombre et la durée des répétitions.">FEEDBACK</span><input id="fxFeedback" type="range" min="0" max="0.88" step="0.01"><output id="fxFeedbackVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Dose de réverbération globale : ajoute une impression d’espace et de queue sonore.">REVERB</span><input id="fxReverb" type="range" min="0" max="0.7" step="0.01"><output id="fxReverbVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Fréquence de coupure du filtre passe-bas global. Baisser la valeur assombrit tout le mix.">FILTER</span><input id="fxFilter" type="range" min="200" max="20000" step="50"><output id="fxFilterVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Accentue la fréquence autour de la coupure du filtre. Des valeurs élevées donnent un pic plus marqué.">RESONANCE</span><input id="fxResonance" type="range" min="0" max="18" step="0.1"><output id="fxResonanceVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Ajoute de petites variations de timing et de vélocité pour rendre le jeu moins mécanique.">HUMAN</span><input id="fxHuman" type="range" min="0" max="0.25" step="0.005"><output id="fxHumanVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Augmente le temps du délai et renforce légèrement certains accents rythmiques.">GRAVITY</span><input id="fxGravity" type="range" min="0" max="1" step="0.01"><output id="fxGravityVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Volume général de sortie de la boîte à rythmes.">MASTER VOL</span><input id="fxMasterVol" type="range" min="0" max="1" step="0.01"><output id="fxMasterVolVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Saturation globale : ajoute du grain et des harmoniques au son.">DISTORTION</span><input id="fxDist" type="range" min="0" max="1" step="0.01"><output id="fxDistVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Compression globale : resserre la dynamique et rapproche les sons faibles des sons forts.">COMPRESS</span><input id="fxComp" type="range" min="0" max="1" step="0.01"><output id="fxCompVal"></output></label>
  </div>
  <div class="lab-section"><h3>MASTER BITCRUSHER</h3>
-  <label class="lab-control"><span>BIT DEPTH</span><input id="fxBits" type="range" min="4" max="16" step="1"><output id="fxBitsVal"></output></label>
-  <label class="lab-control"><span>DOWNSAMPLE</span><input id="fxRate" type="range" min="1" max="49" step="1"><output id="fxRateVal"></output></label>
-  <label class="lab-control"><span>CRUSH MIX</span><input id="fxCrush" type="range" min="0" max="1" step="0.01"><output id="fxCrushVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Résolution numérique du bitcrusher. Moins de bits donnent une texture plus granuleuse et lo-fi.">BIT DEPTH</span><input id="fxBits" type="range" min="4" max="16" step="1"><output id="fxBitsVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Réduit la fréquence d’échantillonnage du bitcrusher. Plus la réduction est forte, plus le son devient rugueux.">DOWNSAMPLE</span><input id="fxRate" type="range" min="1" max="49" step="1"><output id="fxRateVal"></output></label>
+  <label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="Mélange entre le signal propre et le signal bitcrushé. À zéro, le bitcrusher est inaudible.">CRUSH MIX</span><input id="fxCrush" type="range" min="0" max="1" step="0.01"><output id="fxCrushVal"></output></label>
  </div>
  <div class="lab-section"><h3>CHANNEL SHAPING</h3><div id="labChannels"></div></div>
  <p class="lab-foot">Les réglages sont mémorisés avec SAVE. Le filtre et le drive agissent sur les samples comme sur les sons synthétiques. Le master dispose de son filtre, sa saturation, son compresseur, du delay avec feedback, de la reverb et d’un bitcrusher avec réduction de fréquence.</p>
@@ -350,7 +354,30 @@ function setupKnobs(){
  });
 }
 
-function labRange(id,label,min,max,step,value,fmt){return '<label class="lab-control"><span>'+label+'</span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output id="'+id+'Val">'+fmt(value)+'</output></label>';}
+const LAB_HELP={
+ VOL:'Règle le volume de cette piste uniquement.',
+ PITCH:'Transpose le sample ou la hauteur du son synthétique. La valeur est exprimée en demi-tons.',
+ DECAY:'Règle la durée de la décroissance du son après chaque frappe.',
+ FILTER:'Filtre passe-bas de cette piste. Baisser la fréquence retire progressivement les aigus.',
+ RESONANCE:'Accentue la zone autour de la fréquence de coupure du filtre de cette piste.',
+ DRIVE:'Saturation de cette piste : ajoute du mordant et des harmoniques.',
+ PAN:'Place cette piste dans l’image stéréo : gauche, centre ou droite.',
+ CRUSH:'Dose de bitcrushing appliquée à cette piste.',
+ BITS:'Nombre de bits du signal écrasé. Moins de bits donnent un son plus granuleux.',
+ DOWNSAMPLE:'Réduit la fréquence d’échantillonnage de cette piste pour un effet lo-fi.',
+ 'DELAY SEND':'Quantité de cette piste envoyée vers le délai global.',
+ 'REVERB SEND':'Quantité de cette piste envoyée vers la réverbération globale.',
+ SWING:'Décale les pas de subdivision impairs pour donner du rebond au groove.',
+ RETARD:'Décale cette piste dans le temps, en avance ou en retard.',
+ HUMAN:'Ajoute à cette piste de petites variations aléatoires de timing et de vélocité.',
+ 'VEL VAR':'Amplitude des variations aléatoires de vélocité entre les frappes.'
+};
+function labRange(id,label,min,max,step,value,fmt){const tip=LAB_HELP[label]||'Réglage de cette piste.';return '<label class="lab-control"><span class="lab-help" tabindex="0" role="button" aria-expanded="false" data-tip="'+tip.replace(/"/g,'&quot;')+'">'+label+'</span><input id="'+id+'" type="range" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"><output id="'+id+'Val">'+fmt(value)+'</output></label>';}
+function showLabTip(el){let tip=document.getElementById('labTooltip');if(!tip){tip=document.createElement('div');tip.id='labTooltip';tip.setAttribute('role','tooltip');tip.hidden=true;document.body.appendChild(tip);}tip.textContent=el.dataset.tip;tip.hidden=false;el.setAttribute('aria-expanded','true');const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;let left=Math.max(12,Math.min(innerWidth-w-12,r.left));let top=r.bottom+8;if(top+h>innerHeight-12)top=Math.max(12,r.top-h-8);tip.style.left=left+'px';tip.style.top=top+'px';}
+function hideLabTip(){const tip=document.getElementById('labTooltip');if(tip)tip.hidden=true;document.querySelectorAll('#soundLab [data-tip][aria-expanded="true"]').forEach(el=>el.setAttribute('aria-expanded','false'));}
+document.addEventListener('click',e=>{const el=e.target.closest('#soundLab [data-tip]');if(el){e.preventDefault();if(el.getAttribute('aria-expanded')==='true')hideLabTip();else{hideLabTip();showLabTip(el);}}else if(!e.target.closest('#labTooltip'))hideLabTip();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideLabTip();const el=e.target.closest?.('#soundLab [data-tip]');if(el&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(el.getAttribute('aria-expanded')==='true')hideLabTip();else{hideLabTip();showLabTip(el);}}});
+document.addEventListener('scroll',hideLabTip,true);window.addEventListener('resize',hideLabTip);
 function buildSoundLab(){
  const specs=[['volume','VOL',0,1,.01,v=>Math.round(v*100)+'%'],['pitch','PITCH',-12,12,.1,v=>(v>0?'+':'')+v.toFixed(1)+' st'],['decay','DECAY',.05,1,.01,v=>Math.round(v*100)+'%'],['filter','FILTER',250,18000,50,v=>Math.round(v)+' Hz'],['resonance','RESONANCE',0,18,.1,v=>v.toFixed(1)],['drive','DRIVE',0,1,.01,v=>Math.round(v*100)+'%'],['pan','PAN',-1,1,.01,v=>v<-.02?'L '+Math.round(-v*100)+'%':v>.02?'R '+Math.round(v*100)+'%':'C'],['crush','CRUSH',0,1,.01,v=>Math.round(v*100)+'%'],['bits','BITS',4,16,1,v=>Math.round(v)+' bit'],['rate','DOWNSAMPLE',1,32,1,v=>v===1?'OFF':'1/'+Math.round(v)],['delay','DELAY SEND',0,1,.01,v=>Math.round(v*100)+'%'],['reverb','REVERB SEND',0,1,.01,v=>Math.round(v*100)+'%'],['swing','SWING',-.25,.25,.005,v=>(v>0?'+':'')+Math.round(v*100)+'%'],['retard','RETARD',-.25,.25,.005,v=>(v>0?'+':'')+Math.round(v*100)+'%'],['human','HUMAN',0,.25,.005,v=>Math.round(v*100)+'%'],['velocity','VEL VAR',0,1,.01,v=>Math.round(v*100)+'%']];
  const bind=(id,fn,fmt)=>{const el=$('#'+id);el.oninput=()=>{const v=+el.value;fn(v);$('#'+id+'Val').textContent=fmt(v);scheduleSave();};};
