@@ -12,10 +12,10 @@ class ScratchDeckProcessor extends AudioWorkletProcessor {
     this.position=this.start;this.rate=0;
    }else if(m.type==='move'){
     this.position=Math.max(this.start,Math.min(this.end-1,m.position||this.start));
-    this.rate=Math.max(-5,Math.min(5,m.rate||0));this.active=true;
+    this.rate=Math.max(-5,Math.min(5,m.rate||0));this.active=true;this.autoMode=false;this.framesSinceMove=0;
    }else if(m.type==='auto'){
     this.rate=m.enabled?1:0;this.active=!!m.enabled;this.autoMode=!!m.enabled;this.framesSinceMove=0;
-   }else if(m.type==='stop'){this.active=false;this.rate=0;}
+   }else if(m.type==='stop'){this.active=false;this.rate=0;this.autoMode=false;this.framesSinceMove=0;}
    else if(m.type==='seek'){this.position=Math.max(this.start,Math.min(this.end-1,m.position||this.start));}
   };
  }
@@ -23,6 +23,7 @@ class ScratchDeckProcessor extends AudioWorkletProcessor {
   const out=outputs[0];if(!out||!out.length)return true;
   const l=out[0],r=out[1]||out[0],a=this.left,b=this.right;
   if(!a||!this.active){l.fill(0);if(r!==l)r.fill(0);return true;}
+  if(!this.autoMode){this.framesSinceMove+=l.length;if(this.framesSinceMove>sampleRate*.07)this.rate=0;}
   const max=Math.max(this.start+1,this.end),len=max-this.start;
   for(let i=0;i<l.length;i++){
    let p=this.position;
