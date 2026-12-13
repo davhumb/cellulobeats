@@ -504,7 +504,7 @@ async function loadManifest(){
  localStorage.setItem('cd_manifest',url);$('#libraryStatus').textContent='Chargement de la bibliothèque…';
  try{
   let res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);let data=await res.json();let root=new URL('../',url);
-  const map=[['KICK','kicks'],['SNARE','snares'],['HATS','hihats'],['PERCU',['claps','percu']]];
+  const map=[['KICK','kicks'],['SNARE','snares'],['HATS','hihats'],['PERCU',['claps','percu']],['ROLLS','rolls']];
   let total=0;
   for(const [instrument,cat] of map){
    let list=(Array.isArray(cat)?cat:[cat]).flatMap(key=>data[key]||data.samples?.[key]||[]);
@@ -782,5 +782,5 @@ loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs()
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=12',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=13',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
 </body></html>
