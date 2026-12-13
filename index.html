@@ -179,6 +179,34 @@ input[type=range]{accent-color:#d68a43;width:100%}
 .module-launchers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 12px}
 .module-launchers button{min-height:38px;font:700 12px 'Barlow Condensed',sans-serif;letter-spacing:1.5px}
 @media(max-width:560px){.module-launchers{gap:6px;margin:8px 0 10px}.module-launchers button{padding:9px 4px;font-size:10px}}
+
+/* SCRATCH DECK — standalone turntable module */
+#scratchBackdrop{position:fixed;inset:0;background:#080806bb;z-index:96;opacity:0;pointer-events:none;transition:opacity .28s}
+#scratchBackdrop.open{opacity:1;pointer-events:auto}
+#scratchDeck{position:fixed;z-index:97;top:0;right:0;height:100dvh;width:min(480px,96vw);overflow:auto;background:linear-gradient(155deg,#29251e 0%,#1d1b18 55%,#111211 100%);border-left:3px solid #d88a42;box-shadow:-18px 0 50px #000b;padding:16px 14px 28px;transform:translateX(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1);color:#e8dfcb}
+#scratchDeck.open{transform:translateX(0)}
+#scratchDeck .lab-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #66543d;padding-bottom:11px;margin-bottom:12px}
+#scratchDeck h2{font:800 19px 'Barlow Condensed';letter-spacing:2px;color:#efa75f;margin:0}
+#scratchDeck .scratch-section{border:1px solid #66543d;background:#171816;padding:11px;margin:10px 0;box-shadow:inset 0 1px #fff1}
+#scratchDeck .scratch-section h3{font:700 11px 'DM Mono';letter-spacing:1.5px;color:#e7a15c;margin:0 0 10px}
+#scratchDeck button{font:700 11px 'Barlow Condensed';letter-spacing:1px}
+#scratchDeck .scratch-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#scratchDeck .scratch-row button{flex:1;min-height:38px}
+#scratchFile{display:none}
+#scratchWave{display:block;width:100%;height:112px;background:#0d100f;border:1px solid #65543d;touch-action:none;border-radius:3px}
+#scratchDeck .scratch-meta{display:flex;justify-content:space-between;font:9px 'DM Mono';color:#bcae91;margin-top:6px}
+#scratchDeck .scratch-plate-wrap{display:grid;place-items:center;padding:8px 0 14px}
+#scratchPlate{width:min(68vw,270px);aspect-ratio:1;border-radius:50%;border:8px solid #b17a43;background:repeating-radial-gradient(circle,#171717 0 2px,#252525 3px 4px,#171717 5px 7px);box-shadow:0 0 0 4px #30271d,0 12px 24px #000b,inset 0 0 20px #000;display:grid;place-items:center;position:relative;touch-action:none;user-select:none;-webkit-user-select:none}
+#scratchPlate:before{content:'';position:absolute;inset:10%;border-radius:50%;border:1px dashed #b78a5b66}
+#scratchPlate .label{width:31%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d8b27b 0 8%,#8c5734 9% 100%);border:3px solid #e1c28d;display:grid;place-items:center;color:#241a12;font:900 11px 'Barlow Condensed';letter-spacing:1px;z-index:1;box-shadow:0 0 0 2px #151515}
+#scratchPlate.active{filter:brightness(1.16);box-shadow:0 0 0 4px #30271d,0 0 22px #e59a4c88,inset 0 0 20px #000}
+#scratchDeck .scratch-control{display:grid;grid-template-columns:94px 1fr 44px;gap:8px;align-items:center;font:9px 'DM Mono';color:#d5c6a9;margin:9px 0}
+#scratchDeck input[type=range]{width:100%;accent-color:#e18b4c}
+#scratchDeck output{font:10px 'DM Mono';text-align:right;color:#f0b16c}
+#scratchDeck .scratch-hint{font:9px/1.5 'DM Mono';color:#b9aa8d;margin:8px 0 0}
+#scratchStatus{min-height:15px;font:9px 'DM Mono';color:#f0b16c;margin-top:8px}
+@media(max-width:560px){#scratchDeck{padding:13px 10px 24px}#scratchPlate{width:min(66vw,250px)}}
+
 </style>
 </head>
 <body>
@@ -193,7 +221,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
 
 <nav class="module-launchers" aria-label="Audio modules">
  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button>
- <button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button>
+ <button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button><button id="scratchToggle" aria-expanded="false">SCRATCH DECK ↗</button>
 </nav>
 <div class="top-controls">
  <section class="module">
@@ -275,6 +303,29 @@ input[type=range]{accent-color:#d68a43;width:100%}
 </div>
 <footer><span>CS / 76 — ANALOG RHYTHM UNIT</span><span>BUILT FOR DUSTY BREAKS & HARD DRUMS</span><span id="saveState">MEMORY READY</span></footer>
 </div>
+
+
+<div id="scratchBackdrop"></div>
+<aside id="scratchDeck" aria-hidden="true">
+ <div class="lab-head"><div><h2>◉ SCRATCH DECK</h2><div class="note">TOUCH THE VINYL · MOVE THE SOUND</div></div><button class="lab-close" id="scratchClose" aria-label="Close">×</button></div>
+ <section class="scratch-section"><h3>01 — LOAD & CROP</h3>
+  <input id="scratchFile" type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/*">
+  <div class="scratch-row"><button id="scratchImport" class="primary">＋ IMPORT MP3 / WAV</button><button id="scratchPlayCrop">▶ PREVIEW CROP</button></div>
+  <canvas id="scratchWave" width="900" height="224" aria-label="Waveform: drag the left and right crop handles"></canvas>
+  <div class="scratch-meta"><span id="scratchStartLabel">IN 0.00s</span><span id="scratchDuration">NO SAMPLE</span><span id="scratchEndLabel">OUT 0.00s</span></div>
+  <div class="scratch-row" style="margin-top:9px"><button id="scratchApply" class="primary">SET CROP</button><button id="scratchReset">RESET CROP</button></div>
+  <div id="scratchStatus" aria-live="polite">Importe un extrait audio pour commencer.</div>
+ </section>
+ <section class="scratch-section"><h3>02 — VINYL SCRATCH</h3>
+  <div class="scratch-plate-wrap"><div id="scratchPlate" role="button" tabindex="0" aria-label="Scratch vinyl: rotate your finger around the disc"><div class="label">CS / 76</div></div></div>
+  <div class="scratch-row"><button id="scratchAuto">▶ AUTO LOOP OFF</button><button id="scratchStop">■ STOP</button><button id="scratchReverse">↶ REVERSE OFF</button></div>
+  <p class="scratch-hint">Pose le doigt sur le disque et fais-le tourner. Le son suit tes mouvements : avant, arrière, accélération et arrêt. En mode VINYL, le son s'arrête quand tu relâches.</p>
+ </section>
+ <section class="scratch-section"><h3>03 — CROSSFADER</h3>
+  <label class="scratch-control"><span>MACHINE ↔ SCRATCH</span><input id="scratchCrossfader" type="range" min="0" max="1" step="0.01" value="0.5"><output id="scratchCrossVal">50 / 50</output></label>
+  <p class="scratch-hint">À gauche : séquenceur. À droite : platine. Au centre : mélange des deux.</p>
+ </section>
+</aside>
 
 <div id="soundLabBackdrop"></div>
 <div id="livePadBackdrop"></div>
@@ -391,10 +442,38 @@ function buildSoundLab(){
  const controls=[['fxDelay','delay',0,.65,.01,v=>Math.round(v*100)+'%'],['fxFeedback','feedback',0,.88,.01,v=>Math.round(v*100)+'%'],['fxReverb','reverb',0,.7,.01,v=>Math.round(v*100)+'%'],['fxFilter','filter',200,20000,50,v=>Math.round(v)+' Hz'],['fxResonance','resonance',0,18,.1,v=>v.toFixed(1)],['fxDist','dist',0,1,.01,v=>Math.round(v*100)+'%'],['fxComp','comp',0,1,.01,v=>Math.round(v*100)+'%'],['fxBits','bits',4,16,1,v=>Math.round(v)+' bit'],['fxRate','rate',1,49,1,v=>v===1?'OFF':'1/'+Math.round(v)],['fxCrush','crush',0,1,.01,v=>Math.round(v*100)+'%'],['fxHuman','human',0,.25,.005,v=>Math.round(v*100)+'%'],['fxGravity','gravity',0,1,.01,v=>Math.round(v*100)+'%'],['fxMasterVol','masterVol',0,1,.01,v=>Math.round(v*100)+'%']];
  controls.forEach(([id,key,min,max,step,fmt])=>{const el=$('#'+id);el.value=key==='masterVol'?state.master:(state.fx[key]??({delay:.12,feedback:.28,reverb:.16,filter:18000,resonance:0,dist:0,comp:1,bits:12,rate:1,crush:0,human:0,gravity:0}[key]));$('#'+id+'Val').textContent=fmt(+el.value);bind(id,v=>{if(key==='masterVol'){state.master=v;if(fxNodes)fxNodes.masterOut.gain.setTargetAtTime(v,state.audio.currentTime,.02);}else{state.fx[key]=v;updateMasterFx();}},fmt);});
 }
-function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');if(yes&&$('#livePad')?.classList.contains('open'))toggleLivePad(false);$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
+function toggleSoundLab(open){const yes=open??!$('#soundLab').classList.contains('open');if(yes&&$('#livePad')?.classList.contains('open'))toggleLivePad(false);if(yes&&$('#scratchDeck')?.classList.contains('open'))toggleScratch(false);$('#soundLab').classList.toggle('open',yes);$('#soundLabBackdrop').classList.toggle('open',yes);$('#soundLab').setAttribute('aria-hidden',String(!yes));$('#soundLabToggle').setAttribute('aria-expanded',String(yes));}
+
+/* SCRATCH DECK — independent sample transport */
+let scratchBuffer=null,scratchNode=null,scratchLoaded=false,scratchAuto=false,scratchReverse=false,scratchIn=0,scratchOut=0,scratchAngle=null,scratchLastTime=0,scratchPosition=0,scratchPreview=null;
+const scratchCanvas=$('#scratchWave'),scratchCtx=scratchCanvas.getContext('2d');
+function scratchStatus(t){$('#scratchStatus').textContent=t;}
+function scratchDraw(){const c=scratchCtx,w=scratchCanvas.width,h=scratchCanvas.height;c.clearRect(0,0,w,h);c.fillStyle='#0d100f';c.fillRect(0,0,w,h);if(!scratchBuffer){c.fillStyle='#8c8069';c.font='20px monospace';c.fillText('IMPORT AUDIO',w/2-85,h/2);return;}const data=scratchBuffer.getChannelData(0),step=Math.max(1,Math.floor(data.length/w)),mid=h/2;c.strokeStyle='#c38b52';c.lineWidth=1;for(let x=0;x<w;x++){let peak=0;for(let j=0;j<step&&x*step+j<data.length;j++)peak=Math.max(peak,Math.abs(data[x*step+j]));let y=peak*(h*.43);c.beginPath();c.moveTo(x,mid-y);c.lineTo(x,mid+y);c.stroke();}const x1=scratchIn/scratchBuffer.length*w,x2=scratchOut/scratchBuffer.length*w;c.fillStyle='#0009';c.fillRect(0,0,x1,h);c.fillRect(x2,0,w-x2,h);c.fillStyle='#e6a05a';c.fillRect(x1-2,0,4,h);c.fillRect(x2-2,0,4,h);c.fillStyle='#f0c58e';c.fillRect(x1,mid-3,Math.max(1,x2-x1),6);$('#scratchStartLabel').textContent='IN '+(scratchIn/scratchBuffer.sampleRate).toFixed(2)+'s';$('#scratchEndLabel').textContent='OUT '+(scratchOut/scratchBuffer.sampleRate).toFixed(2)+'s';$('#scratchDuration').textContent=(scratchBuffer.duration).toFixed(2)+'s TOTAL';}
+function scratchUpdateCross(){const x=+$('#scratchCrossfader').value;$('#scratchCrossVal').textContent=Math.round((1-x)*100)+' / '+Math.round(x*100);if(fxNodes){fxNodes.input.gain.setTargetAtTime(Math.cos(x*Math.PI/2),audio().currentTime,.012);fxNodes.scratchInput.gain.setTargetAtTime(Math.sin(x*Math.PI/2),audio().currentTime,.012);}}
+function toggleScratch(open){const yes=open??!$('#scratchDeck').classList.contains('open');if(yes){if($('#soundLab').classList.contains('open'))toggleSoundLab(false);if($('#livePad').classList.contains('open'))toggleLivePad(false);}$('#scratchDeck').classList.toggle('open',yes);$('#scratchBackdrop').classList.toggle('open',yes);$('#scratchDeck').setAttribute('aria-hidden',String(!yes));$('#scratchToggle').setAttribute('aria-expanded',String(yes));}
+$('#scratchToggle').onclick=()=>toggleScratch();$('#scratchClose').onclick=()=>toggleScratch(false);$('#scratchBackdrop').onclick=()=>toggleScratch(false);
+$('#scratchImport').onclick=()=>$('#scratchFile').click();
+$('#scratchFile').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>45*1024*1024){scratchStatus('Fichier trop lourd (maximum 45 Mo).');return;}try{scratchStatus('Décodage audio…');const ctx=await ensureAudioGraph();if(ctx.state==='suspended')await ctx.resume();scratchBuffer=await ctx.decodeAudioData(await file.arrayBuffer());scratchIn=0;scratchOut=scratchBuffer.length;scratchPosition=0;scratchDraw();await scratchPrepare();scratchStatus(file.name+' · '+scratchBuffer.duration.toFixed(2)+' s · prêt.');}catch(err){console.error(err);scratchStatus('Impossible de lire ce fichier audio.');}};
+async function scratchPrepare(){if(!scratchBuffer)return;const ctx=await ensureAudioGraph();if(ctx.state==='suspended')await ctx.resume();if(!scratchNode){await ctx.audioWorklet.addModule('scratch-deck-worklet.js?v=1');scratchNode=new AudioWorkletNode(ctx,'scratch-deck-processor',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});scratchNode.connect(fxNodes.scratchInput);}const a=scratchBuffer.getChannelData(0).slice(scratchIn,scratchOut),b=(scratchBuffer.numberOfChannels>1?scratchBuffer.getChannelData(1):scratchBuffer.getChannelData(0)).slice(scratchIn,scratchOut);scratchNode.port.postMessage({type:'load',left:a,right:b},[a.buffer,b.buffer]);scratchNode.port.postMessage({type:'crop',start:0,end:a.length});scratchPosition=0;scratchLoaded=true;}
+$('#scratchApply').onclick=async()=>{if(!scratchBuffer){scratchStatus('Importe un fichier avant de définir le crop.');return;}try{await scratchPrepare();scratchStatus('Sélection chargée · '+((scratchOut-scratchIn)/scratchBuffer.sampleRate).toFixed(2)+' s.');}catch(e){scratchStatus('Erreur de préparation audio.');}};
+$('#scratchReset').onclick=()=>{if(!scratchBuffer)return;scratchIn=0;scratchOut=scratchBuffer.length;scratchDraw();};
+scratchCanvas.addEventListener('pointerdown',e=>{if(!scratchBuffer)return;const rect=scratchCanvas.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),frame=Math.round(x*scratchBuffer.length);scratchCanvas.setPointerCapture(e.pointerId);scratchCanvas._handle=Math.abs(frame-scratchIn)<Math.abs(frame-scratchOut)?'in':'out';scratchCanvas._drag=true;const set=()=>{if(scratchCanvas._handle==='in')scratchIn=Math.max(0,Math.min(scratchOut-Math.floor(scratchBuffer.sampleRate*.12),frame));else scratchOut=Math.min(scratchBuffer.length,Math.max(scratchIn+Math.floor(scratchBuffer.sampleRate*.12),frame));scratchDraw();};set();});
+scratchCanvas.addEventListener('pointermove',e=>{if(!scratchCanvas._drag||!scratchBuffer)return;const rect=scratchCanvas.getBoundingClientRect(),x=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)),frame=Math.round(x*scratchBuffer.length),min=Math.floor(scratchBuffer.sampleRate*.12);if(scratchCanvas._handle==='in')scratchIn=Math.max(0,Math.min(scratchOut-min,frame));else scratchOut=Math.min(scratchBuffer.length,Math.max(scratchIn+min,frame));scratchDraw();});
+scratchCanvas.addEventListener('pointerup',()=>scratchCanvas._drag=false);scratchCanvas.addEventListener('pointercancel',()=>scratchCanvas._drag=false);
+$('#scratchPlayCrop').onclick=async()=>{if(!scratchBuffer){scratchStatus('Aucun audio chargé.');return;}try{const ctx=await ensureAudioGraph();if(ctx.state==='suspended')await ctx.resume();if(scratchPreview){try{scratchPreview.stop();}catch{}scratchPreview=null;}const src=ctx.createBufferSource(),part=ctx.createBuffer(scratchBuffer.numberOfChannels,scratchOut-scratchIn,scratchBuffer.sampleRate);for(let c=0;c<part.numberOfChannels;c++)part.copyToChannel(scratchBuffer.getChannelData(c).slice(scratchIn,scratchOut),c);src.buffer=part;const g=ctx.createGain();g.gain.value=.8;src.connect(g);g.connect(fxNodes.scratchInput);src.start();scratchPreview=src;src.onended=()=>{if(scratchPreview===src)scratchPreview=null;};scratchStatus('Lecture de la sélection…');}catch(e){scratchStatus('Préécoute indisponible.');}};
+function scratchPlateDown(e){if(!scratchLoaded){scratchStatus('Importe puis applique une sélection avant de scratcher.');return;}e.preventDefault();$('#scratchPlate').setPointerCapture(e.pointerId);const rect=$('#scratchPlate').getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;scratchAngle=Math.atan2(e.clientY-cy,e.clientX-cx);scratchLastTime=performance.now();scratchNode.port.postMessage({type:'move',position:scratchPosition,rate:0});$('#scratchPlate').classList.add('active');}
+function scratchPlateMove(e){if(scratchAngle===null||!scratchBuffer)return;const rect=$('#scratchPlate').getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2,angle=Math.atan2(e.clientY-cy,e.clientX-cx);let delta=angle-scratchAngle;while(delta>Math.PI)delta-=Math.PI*2;while(delta< -Math.PI)delta+=Math.PI*2;if(scratchReverse)delta=-delta;const now=performance.now(),dt=Math.max(.008,(now-scratchLastTime)/1000),length=scratchOut-scratchIn;scratchPosition+=delta/(Math.PI*2)*length;scratchPosition=((scratchPosition%length)+length)%length;let rate=(delta/(Math.PI*2)*length)/(dt*scratchBuffer.sampleRate);rate=Math.max(-5,Math.min(5,rate));scratchNode.port.postMessage({type:'move',position:scratchPosition,rate});scratchAngle=angle;scratchLastTime=now;}
+function scratchPlateUp(){if(scratchAngle===null)return;scratchAngle=null;$('#scratchPlate').classList.remove('active');if(scratchAuto)scratchNode?.port.postMessage({type:'auto',enabled:true});else scratchNode?.port.postMessage({type:'stop'});}
+$('#scratchPlate').addEventListener('pointerdown',scratchPlateDown);$('#scratchPlate').addEventListener('pointermove',scratchPlateMove);$('#scratchPlate').addEventListener('pointerup',scratchPlateUp);$('#scratchPlate').addEventListener('pointercancel',scratchPlateUp);
+$('#scratchPlate').addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(scratchAuto){scratchAuto=false;$('#scratchAuto').textContent='▶ AUTO LOOP OFF';scratchNode?.port.postMessage({type:'stop'});}else{scratchAuto=true;$('#scratchAuto').textContent='Ⅱ AUTO LOOP ON';scratchNode?.port.postMessage({type:'auto',enabled:true});}}});
+$('#scratchAuto').onclick=()=>{if(!scratchLoaded){scratchStatus('Importe un sample avant de lancer AUTO.');return;}scratchAuto=!scratchAuto;$('#scratchAuto').textContent=scratchAuto?'Ⅱ AUTO LOOP ON':'▶ AUTO LOOP OFF';scratchNode.port.postMessage({type:'auto',enabled:scratchAuto});};
+$('#scratchStop').onclick=()=>{scratchAuto=false;$('#scratchAuto').textContent='▶ AUTO LOOP OFF';scratchNode?.port.postMessage({type:'stop'});if(scratchPreview){try{scratchPreview.stop();}catch{}scratchPreview=null;}};
+$('#scratchReverse').onclick=()=>{scratchReverse=!scratchReverse;$('#scratchReverse').textContent=scratchReverse?'↷ REVERSE ON':'↶ REVERSE OFF';};
+$('#scratchCrossfader').oninput=scratchUpdateCross;
+
 /* LIVE PAD */
 let liveMidiAccess=null;
-function toggleLivePad(open){const yes=open??!$('#livePad').classList.contains('open');if(yes){if($('#soundLab')?.classList.contains('open'))toggleSoundLab(false);}$('#livePad').classList.toggle('open',yes);$('#livePadBackdrop').classList.toggle('open',yes);$('#livePad').setAttribute('aria-hidden',String(!yes));$('#livePadToggle').setAttribute('aria-expanded',String(yes));}
+function toggleLivePad(open){const yes=open??!$('#livePad').classList.contains('open');if(yes){if($('#soundLab')?.classList.contains('open'))toggleSoundLab(false);if($('#scratchDeck')?.classList.contains('open'))toggleScratch(false);}$('#livePad').classList.toggle('open',yes);$('#livePadBackdrop').classList.toggle('open',yes);$('#livePad').setAttribute('aria-hidden',String(!yes));$('#livePadToggle').setAttribute('aria-expanded',String(yes));}
 $('#livePadToggle').onclick=()=>toggleLivePad();
 $('#livePadClose').onclick=()=>toggleLivePad(false);
 $('#livePadBackdrop').onclick=()=>toggleLivePad(false);
@@ -427,15 +506,15 @@ async function ensureAudioGraph(){
  audioGraphPromise=(async()=>{
   if(!ctx.audioWorklet||typeof AudioWorkletNode==='undefined')throw new Error('AudioWorklet indisponible dans ce navigateur.');
   await ctx.audioWorklet.addModule('crusher-worklet.js?v=1');
-  const input=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),delayWet=ctx.createGain(),verb=ctx.createConvolver(),verbWet=ctx.createGain();
+  const input=ctx.createGain(),scratchInput=ctx.createGain(),dry=ctx.createGain(),delay=ctx.createDelay(1),feedback=ctx.createGain(),delayWet=ctx.createGain(),verb=ctx.createConvolver(),verbWet=ctx.createGain();
   const masterFilter=ctx.createBiquadFilter(),masterDrive=ctx.createWaveShaper(),masterComp=ctx.createDynamicsCompressor(),crusher=new AudioWorkletNode(ctx,'celluloid-crusher',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[2],channelCount:2,channelCountMode:'explicit'}),masterOut=ctx.createGain();
-  delay.delayTime.value=.23;input.connect(dry);dry.connect(masterFilter);
+  delay.delayTime.value=.23;input.connect(dry);scratchInput.gain.value=0;scratchInput.connect(dry);dry.connect(masterFilter);
   const masterDelaySend=ctx.createGain(),masterVerbSend=ctx.createGain();input.connect(masterDelaySend);masterDelaySend.connect(delay);delay.connect(feedback);feedback.connect(delay);delay.connect(delayWet);delayWet.connect(masterFilter);
   const ir=ctx.createBuffer(2,Math.floor(ctx.sampleRate*1.8),ctx.sampleRate);
   for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.7);}
   verb.buffer=ir;masterVerbSend.connect(verb);verb.connect(verbWet);verbWet.connect(masterFilter);
   masterFilter.type='lowpass';masterOut.gain.value=state.master;masterFilter.connect(masterDrive);masterDrive.connect(masterComp);masterComp.connect(crusher);crusher.connect(masterOut);masterOut.connect(ctx.destination);
-  fxNodes={input,delay,feedback,delayWet,masterDelaySend,verb,verbWet,masterVerbSend,masterFilter,masterDrive,masterComp,masterCrusher:crusher,masterOut};
+  fxNodes={input,scratchInput,delay,feedback,delayWet,masterDelaySend,verb,verbWet,masterVerbSend,masterFilter,masterDrive,masterComp,masterCrusher:crusher,masterOut};
   names.forEach(n=>makeChannelBus(ctx,n));updateMasterFx();
  })();
  try{await audioGraphPromise;}catch(e){audioGraphPromise=null;throw e;}return ctx;
