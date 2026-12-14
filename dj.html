@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#211f1a">
+<title>Celluloïd DJ — Two Decks</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=DM+Mono:wght@400;500&display=swap');
+:root{--bg:#171612;--panel:#302d26;--ink:#e7d8b8;--muted:#a99a7a;--orange:#e66c32;--yellow:#e4bd57;--green:#a4b66d;--line:#665b46}
+*{box-sizing:border-box}body{margin:0;padding:10px;background:radial-gradient(ellipse at 50% 0%,#464033,#211f1a 55%,#11100e);color:var(--ink);font-family:'DM Mono',monospace}
+.machine{max-width:900px;margin:auto;padding:12px;border:2px solid #665c49;border-radius:12px;background:linear-gradient(145deg,#454034,#29271f 40%,#353127);box-shadow:0 18px 50px #000b}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 13px;border-bottom:1px solid var(--line)}
+h1{font:900 30px/.9 'Barlow Condensed';letter-spacing:2px;margin:0;color:#e5d2a9}h1 small{display:block;font:10px 'DM Mono';color:#c47b42;letter-spacing:3px;margin-top:7px}
+button{font:700 11px 'Barlow Condensed';letter-spacing:1px;color:var(--ink);background:linear-gradient(#514938,#302b22);border:1px solid #75674e;border-radius:4px;padding:10px;box-shadow:0 3px #15130f;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 1px #15130f}button:disabled{opacity:.35}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.deck{min-width:0;background:linear-gradient(145deg,#363229,#201e19);border:1px solid #75674e;border-radius:8px;padding:12px;box-shadow:0 5px 0 #11100d}
+.deck-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.deck h2{font:900 20px 'Barlow Condensed';letter-spacing:2px;margin:0;color:var(--yellow)}.deck-badge{font-size:9px;color:var(--muted)}
+.load{display:flex;gap:6px;align-items:center;margin:10px 0}.load button{flex:1}.filename{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:14px}
+.file{display:none}
+.plate-wrap{display:grid;place-items:center;padding:8px 0 12px}
+.plate{width:min(34vw,220px);min-width:128px;aspect-ratio:1;border-radius:50%;border:7px solid #b17a43;background:repeating-radial-gradient(circle,#171717 0 2px,#292929 3px 4px,#171717 5px 7px);box-shadow:0 0 0 4px #30271d,0 10px 20px #000b,inset 0 0 20px #000;display:grid;place-items:center;position:relative}
+.plate:before{content:"";position:absolute;inset:10%;border-radius:50%;border:1px dashed #b78a5b66}
+.label{width:31%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d8b27b 0 8%,#8c5734 9% 100%);border:3px solid #e1c28d;display:grid;place-items:center;color:#241a12;font:900 12px 'Barlow Condensed';letter-spacing:1px}
+.plate.spinning{animation:spin 1.8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.transport{display:flex;gap:7px}.transport button{flex:1}.play{background:linear-gradient(#ed8845,#a84727);color:white;border-color:#f0a15e}
+.time{display:flex;justify-content:space-between;font-size:10px;color:#a8c77d;margin:9px 0 5px}.progress{width:100%;accent-color:var(--orange);touch-action:pan-x}
+.control{margin:12px 0}.control label{display:flex;justify-content:space-between;font-size:9px;color:#c5b795;margin-bottom:5px}.control input{width:100%;accent-color:var(--orange)}
+.mixer{background:linear-gradient(145deg,#3b372d,#28251f);border:2px solid #7a6b4d;border-radius:8px;padding:14px;box-shadow:0 5px 0 #11100d}
+.mixer h2{text-align:center;font:900 20px 'Barlow Condensed';letter-spacing:3px;margin:0 0 14px;color:#e5d2a9}
+.mix-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.master{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cross{padding:10px 4px 4px}.cross label{display:flex;justify-content:space-between;font-size:10px;color:var(--yellow);margin-bottom:8px}.cross input{width:100%;accent-color:var(--orange)}
+.status{font-size:9px;color:#a8c77d;min-height:15px;margin-top:10px;text-align:center}
+footer{font-size:8px;color:#897c62;text-align:center;margin:14px 0 2px;letter-spacing:1px}
+@media(max-width:600px){body{padding:5px}.machine{padding:8px}.decks{gap:7px}.deck{padding:8px}.deck h2{font-size:17px}.deck-badge{font-size:8px}.load{gap:4px}.load button{padding:8px 4px;font-size:10px}.plate{min-width:112px;width:min(38vw,180px);border-width:5px}.transport{gap:5px}.transport button{padding:9px 4px}.mix-grid{gap:10px}.mixer{padding:10px}}
+</style>
+</head>
+<body>
+<main class="machine">
+<header><h1>CELLULOÏD DJ<small>DOUBLE DECK · MIXER</small></h1><button id="back">← CELLULOÏD BEATS</button></header>
+<section class="decks">
+  <article class="deck" data-deck="A">
+    <div class="deck-head"><h2>DECK A</h2><span class="deck-badge">LEFT TURNTABLE</span></div>
+    <div class="load"><button class="load-btn">CHARGER MP3</button><input class="file" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*"><span class="filename">Aucun morceau</span></div>
+    <div class="plate-wrap"><div class="plate"><div class="label">SIDE A</div></div></div>
+    <div class="transport"><button class="play">▶ PLAY</button><button class="stop">■ STOP</button></div>
+    <div class="time"><span class="elapsed">00:00</span><span class="duration">00:00</span></div><input class="progress" type="range" min="0" max="1000" value="0">
+    <div class="control"><label><span>VOLUME</span><output>100%</output></label><input class="volume" type="range" min="0" max="1" step=".01" value="1"></div>
+    <div class="control"><label><span>PITCH</span><output>0%</output></label><input class="pitch" type="range" min="-8" max="8" step=".1" value="0"></div>
+  </article>
+  <article class="deck" data-deck="B">
+    <div class="deck-head"><h2>DECK B</h2><span class="deck-badge">RIGHT TURNTABLE</span></div>
+    <div class="load"><button class="load-btn">CHARGER MP3</button><input class="file" type="file" accept="audio/mpeg,audio/mp3,audio/wav,audio/ogg,audio/*"><span class="filename">Aucun morceau</span></div>
+    <div class="plate-wrap"><div class="plate"><div class="label">SIDE B</div></div></div>
+    <div class="transport"><button class="play">▶ PLAY</button><button class="stop">■ STOP</button></div>
+    <div class="time"><span class="elapsed">00:00</span><span class="duration">00:00</span></div><input class="progress" type="range" min="0" max="1000" value="0">
+    <div class="control"><label><span>VOLUME</span><output>100%</output></label><input class="volume" type="range" min="0" max="1" step=".01" value="1"></div>
+    <div class="control"><label><span>PITCH</span><output>0%</output></label><input class="pitch" type="range" min="-8" max="8" step=".1" value="0"></div>
+  </article>
+</section>
+<section class="mixer">
+<h2>ANALOG MIXER</h2>
+<div class="mix-grid">
+ <div class="control"><label><span>CHANNEL A</span><output id="gainA">100%</output></label><input id="channelA" type="range" min="0" max="1" step=".01" value="1"></div>
+ <div class="control"><label><span>CHANNEL B</span><output id="gainB">100%</output></label><input id="channelB" type="range" min="0" max="1" step=".01" value="1"></div>
+</div>
+<div class="cross"><label><span>CROSSFADER</span><strong id="crossValue">CENTRE</strong></label><input id="crossfader" type="range" min="0" max="1" step=".001" value=".5"></div>
+<div class="master"><div class="control"><label><span>MASTER</span><output id="masterValue">85%</output></label><input id="master" type="range" min="0" max="1" step=".01" value=".85"></div><div class="control"><label><span>OUTPUT</span><output>STEREO</output></label><div style="font-size:9px;color:#a8c77d;padding-top:7px">ONE SHARED AUDIO ENGINE</div></div></div>
+<div class="status" id="status">Charge un morceau sur chaque platine pour commencer.</div>
+</section>
+<footer> CELLULOÏD DJ · AUDIO ENGINE · BUILT FOR THE GROOVE </footer>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=(s,r=document)=>r.querySelector(s), decks={};
+let ctx=null, master=null, masterGain=null, cross=.5, masterLevel=.85, animation=0;
+const status=$('#status');
+function audio(){if(ctx)return ctx;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('Web Audio API indisponible');ctx=new AC({latencyHint:'interactive'});master=ctx.createGain();masterGain=ctx.createGain();masterGain.gain.value=masterLevel;master.connect(masterGain);masterGain.connect(ctx.destination);return ctx;}
+function fmt(t){if(!Number.isFinite(t)||t<0)t=0;return Math.floor(t/60).toString().padStart(2,'0')+':'+Math.floor(t%60).toString().padStart(2,'0');}
+function setStatus(s){status.textContent=s;}
+function crossGains(){const a=Math.cos(cross*Math.PI/2),b=Math.sin(cross*Math.PI/2);for(const id of ['A','B']){const d=decks[id];if(d?.gain){const ch=+(d.el.querySelector('.volume').value);const v=(id==='A'?a:b)*ch;d.gain.gain.setTargetAtTime(v,ctx.currentTime,.012);}}}
+function buildDeck(el,id){const d={id,el,buffer:null,source:null,gain:null,startedAt:0,offset:0,playing:false,duration:0};decks[id]=d;
+el.querySelector('.load-btn').onclick=()=>el.querySelector('.file').click();
+el.querySelector('.file').onchange=async e=>{const f=e.target.files?.[0];if(!f)return;try{setStatus('Décodage '+f.name+'…');audio();if(ctx.state==='suspended')await ctx.resume();const bytes=await f.arrayBuffer();const buf=await ctx.decodeAudioData(bytes);stop(d);d.buffer=buf;d.duration=buf.duration;d.offset=0;el.querySelector('.filename').textContent=f.name;el.querySelector('.duration').textContent=fmt(buf.duration);el.querySelector('.elapsed').textContent='00:00';el.querySelector('.progress').value=0;setStatus('Morceau chargé sur la platine '+id+'.');}catch(err){console.error(err);setStatus('Impossible de décoder ce fichier audio.');}finally{e.target.value='';}};
+el.querySelector('.play').onclick=()=>start(d);
+el.querySelector('.stop').onclick=()=>{stop(d);d.offset=0;paint(d);};
+el.querySelector('.volume').oninput=()=>{el.querySelector('.volume').previousElementSibling.querySelector('output').textContent=Math.round(+el.querySelector('.volume').value*100)+'%';if(ctx)crossGains();};
+el.querySelector('.pitch').oninput=()=>{const v=+el.querySelector('.pitch').value;el.querySelector('.pitch').previousElementSibling.querySelector('output').textContent=(v>0?'+':'')+v.toFixed(1)+'%';if(d.source)d.source.playbackRate.setTargetAtTime(1+v/100,ctx.currentTime,.025);};
+el.querySelector('.progress').oninput=e=>{if(!d.buffer)return;const t=(+e.target.value/1000)*d.duration;const was=d.playing;if(was)stop(d);d.offset=t;if(was)start(d);else paint(d);};
+}
+function stop(d){if(d.source){try{d.source.stop();}catch{}try{d.source.disconnect();}catch{}d.source=null;}if(d.playing&&ctx)d.offset=Math.min(d.duration,d.offset+(ctx.currentTime-d.startedAt)*(1+(+d.el.querySelector('.pitch').value/100)));d.playing=false;d.el.querySelector('.plate').classList.remove('spinning');d.el.querySelector('.play').textContent='▶ PLAY';}
+async function start(d){if(!d.buffer){setStatus('Charge un MP3 sur la platine '+d.id+' avant la lecture.');return;}try{audio();if(ctx.state!=='running')await ctx.resume();if(d.offset>=d.duration-.025)d.offset=0;stop(d);const src=ctx.createBufferSource();if(!d.gain){d.gain=ctx.createGain();d.gain.connect(master);}src.buffer=d.buffer;src.playbackRate.value=1+(+d.el.querySelector('.pitch').value/100);src.connect(d.gain);d.source=src;d.startedAt=ctx.currentTime;d.playing=true;d.el.querySelector('.plate').classList.add('spinning');d.el.querySelector('.play').textContent='Ⅱ PAUSE';crossGains();src.onended=()=>{if(d.source!==src)return;d.source=null;d.playing=false;d.offset=0;d.el.querySelector('.plate').classList.remove('spinning');d.el.querySelector('.play').textContent='▶ PLAY';paint(d);};src.start(0,d.offset);setStatus('Lecture · platine '+d.id);}catch(e){console.error(e);setStatus('Erreur de démarrage audio.');}}
+function paint(d){let t=d.offset;if(d.playing&&ctx)t=Math.min(d.duration,d.offset+(ctx.currentTime-d.startedAt)*(1+(+d.el.querySelector('.pitch').value/100)));d.el.querySelector('.elapsed').textContent=fmt(t);d.el.querySelector('.progress').value=d.duration?Math.round(t/d.duration*1000):0;}
+function tick(){for(const d of Object.values(decks)){if(d.playing)paint(d);}animation=requestAnimationFrame(tick);}
+document.querySelectorAll('.deck').forEach(el=>buildDeck(el,el.dataset.deck));
+$('#crossfader').oninput=e=>{cross=+e.target.value;$('#crossValue').textContent=cross<.48?'A ←':cross>.52?'→ B':'CENTRE';if(ctx)crossGains();};
+$('#channelA').oninput=e=>{decks.A.el.querySelector('.volume').value=e.target.value;$('#gainA').textContent=Math.round(+e.target.value*100)+'%';if(ctx)crossGains();};
+$('#channelB').oninput=e=>{decks.B.el.querySelector('.volume').value=e.target.value;$('#gainB').textContent=Math.round(+e.target.value*100)+'%';if(ctx)crossGains();};
+$('#master').oninput=e=>{masterLevel=+e.target.value;$('#masterValue').textContent=Math.round(masterLevel*100)+'%';if(masterGain&&ctx)masterGain.gain.setTargetAtTime(masterLevel,ctx.currentTime,.02);};
+$('#back').onclick=()=>{location.href='./index.html';};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){/* Keep transport state; browser may suspend audio naturally. */}});
+tick();
+})();
+</script>
+</body></html>
