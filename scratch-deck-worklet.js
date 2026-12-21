@@ -44,7 +44,7 @@ class ScratchDeckProcessor extends AudioWorkletProcessor{
    xl=Math.tanh(xl*d)*nd;xr=Math.tanh(xr*d)*nd;
    this.lpL+=this.kl*(xl-this.lpL);this.lpR+=this.kl*(xr-this.lpR);
    xl+=.5*(xl-this.lpL);xr+=.5*(xr-this.lpR);
-   const nz=Math.random()-.5,hp=(nz-this.pn)*.05*Math.min(1,sp*1.5);this.pn=nz;
+   const nz=Math.random()-.5,hp=(nz-this.pn)*.012*Math.min(1,sp);this.pn=nz;
    this.fg+=(this.fader-this.fg)*this.kf;
    const g=Math.min(1,sp*5)*this.fg*.85;
    L[n]=(xl+hp)*g;if(R!==L)R[n]=(xr+hp)*g;
