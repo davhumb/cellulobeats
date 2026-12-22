@@ -245,7 +245,7 @@ input[type=range]{accent-color:#d68a43;width:100%}
 
 <nav class="module-launchers" aria-label="Audio modules">
  <button id="soundLabToggle" aria-expanded="false">SOUND LAB ↗</button>
- <button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button><button id="scratchToggle" aria-expanded="false">SCRATCH DECK ↗</button>
+ <button id="livePadToggle" aria-expanded="false">LIVE PAD ↗</button><button id="scratchToggle" aria-expanded="false">SCRATCH DECK ↗</button><button id="sfToggle" aria-expanded="false">SF LAB ↗</button>
 </nav>
 <div class="top-controls">
  <section class="module">
@@ -717,6 +717,7 @@ function tick(){
  state.step=(state.step+1)%16;
  if(state.step===0&&state.pendingPattern){const next=state.pendingPattern;state.pendingPattern=null;state.pattern=next;renderSteps();$('#jamStatus').textContent='Pattern '+next+' · en lecture';document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.remove('pending'));}
  if(state.step===0&&state.fillActive){state.fillActive=false;state.fillHits=null;const solo=state.fillSolo;state.fillSolo=false;if(solo){stop();$('#fillStatus').textContent='Démo terminée · une mesure, pattern intact.';return;}$('#fillStatus').textContent='Fill terminé · pattern intact.';}
+ if(window.sfStep)sfStep(state.step,nextTime,interval,ctx);
  nextTime+=interval;
  if(state.songMode&&state.step===0){if(state.songRepeatRemaining>1){state.songRepeatRemaining--;}else{state.songIndex++;if(state.songIndex>=state.song.length){if(state.songLoop&&state.song.length&&!state.exporting){state.songIndex=0;}else{stop();return;}}state.songRepeatRemaining=normalizeSongItem(state.song[state.songIndex]).repeats;}switchPattern(songPattern(state.song[state.songIndex]));renderSong();}
  $('#displayState').textContent='RUNNING';
@@ -907,5 +908,77 @@ loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs()
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=17',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=18',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
+<style>
+#sfBackdrop{position:fixed;inset:0;background:#080806bb;z-index:98;opacity:0;pointer-events:none;transition:opacity .28s}#sfBackdrop.open{opacity:1;pointer-events:auto}
+#sfLab{position:fixed;z-index:99;top:0;right:0;height:100dvh;width:min(480px,96vw);overflow:auto;background:linear-gradient(155deg,#1b2a2c,#151a1c 55%,#0e1112);border-left:3px solid #4ee0d0;box-shadow:-18px 0 50px #000b;padding:16px 14px 28px;transform:translateX(105%);transition:transform .3s;color:#cfe;font:11px 'DM Mono',monospace}#sfLab.open{transform:none}
+#sfLab .hd{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #2f5a58;padding-bottom:11px;margin-bottom:12px}#sfLab h2{font:800 19px 'Barlow Condensed';letter-spacing:2px;color:#6ff0e0;margin:0}
+#sfLab section{border:1px solid #2f5a58;background:#101516;padding:11px;margin:10px 0}#sfLab h3{font:700 11px 'DM Mono';letter-spacing:1.5px;color:#58d6c8;margin:0 0 10px}
+#sfLab .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#sfLab button,#sfLab select{flex:1;min-height:38px;font:700 12px 'Barlow Condensed';letter-spacing:1px;background:#1d2a2b;color:#bff;border:1px solid #3d7d78;border-radius:4px}
+#sfLab button.on{background:#4ee0d0;color:#062;border-color:#bff}#sfLab button.big{background:#e2b34f;color:#1b1610;border-color:#ffe0a2;font-size:15px;min-height:46px}
+#sfLab .ctl{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:9px 0}#sfLab input[type=range]{width:100%;accent-color:#4ee0d0}
+#sfStrip{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}#sfStrip i{font:700 10px 'DM Mono';text-align:center;padding:7px 0;background:#161d1e;color:#46908a;border-radius:2px;font-style:normal}#sfStrip i.h{background:#4ee0d0;color:#062}
+</style>
+<div id="sfBackdrop"></div>
+<aside id="sfLab" aria-hidden="true">
+ <div class="hd"><div><h2>✦ SF LAB</h2><div>SONS FUTURISTES · SEMÉS SUR TON BEAT</div></div><button id="sfClose" style="flex:0 0 40px" aria-label="Fermer">×</button></div>
+ <section><h3>01 — SEMER</h3>
+  <div class="row"><button id="sfOn" class="on">SF : ON</button><button id="sfSeed" class="big">✦ SEMER</button></div>
+  <div id="sfStrip"></div>
+  <div class="ctl"><span>DENSITÉ</span><input id="sfDensity" type="range" min="5" max="90" value="35"><output id="sfDensityV">35%</output></div>
+  <div class="ctl"><span>NIVEAU</span><input id="sfLevel" type="range" min="0" max="100" value="60"><output id="sfLevelV">60%</output></div>
+ </section>
+ <section><h3>02 — FAMILLES</h3>
+  <div class="row" id="sfTypes"><button class="on" data-t="zap">ZAP</button><button class="on" data-t="blip">BLIP</button><button class="on" data-t="sweep">SWEEP</button><button class="on" data-t="chirp">CHIRP</button><button class="on" data-t="alien">ALIEN</button></div>
+  <div class="row" id="sfAud"><button data-a="zap">▶ zap</button><button data-a="blip">▶ blip</button><button data-a="sweep">▶ sweep</button><button data-a="chirp">▶ chirp</button><button data-a="alien">▶ alien</button></div>
+ </section>
+ <section><h3>03 — GAMME</h3>
+  <div class="row"><select id="sfScale"><option value="min5">Pentatonique mineure</option><option value="maj5">Pentatonique majeure</option><option value="dorian">Dorien</option><option value="phryg">Phrygien (sombre)</option><option value="whole">Ton entier (spatial)</option><option value="chrom">Chromatique</option></select>
+  <select id="sfRoot"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
+  <select id="sfOct"><option value="-1">Octave −1</option><option value="0" selected>Octave 0</option><option value="1">Octave +1</option></select></div>
+  <div>Les sons passent par tes effets (delay, filtre, crusher, master). Lance le beat pour les entendre.</div>
+ </section>
+</aside>
+<script>
+(()=>{
+const SC={min5:[0,3,5,7,10],maj5:[0,2,4,7,9],dorian:[0,2,3,5,7,9,10],phryg:[0,1,3,5,7,8,10],whole:[0,2,4,6,8,10],chrom:[0,1,2,3,4,5,6,7,8,9,10,11]};
+const sf={on:true,density:.35,level:.6,scale:'min5',root:0,oct:0,types:{zap:1,blip:1,sweep:1,chirp:1,alien:1},pat:null,bus:null,noise:null},L={zap:'Z',blip:'B',sweep:'S',chirp:'C',alien:'A'};
+const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1));
+const hz=i=>{const sc=SC[sf.scale],o=Math.floor(i/sc.length),d=((i%sc.length)+sc.length)%sc.length;return 440*Math.pow(2,(60+sf.root+sf.oct*12+12+o*12+sc[d]-69)/12);};
+function bus(ctx){if(!sf.bus||sf.bus.context!==ctx){sf.bus=ctx.createGain();sf.bus.connect(fxNodes.input);}sf.bus.gain.value=sf.level*.55;return sf.bus;}
+function noise(ctx){if(!sf.noise||sf.noise.sampleRate!==ctx.sampleRate){const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sf.noise=b;}return sf.noise;}
+function env(ctx,t,a,d,pk,out){const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(out);return g;}
+function osc(ctx,type,f,t,dur,dest){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(dest);o.start(t);o.stop(t+dur+.05);return o;}
+function voice(ctx,e,t,iv){
+ const B=bus(ctx),f=hz(e.n);
+ if(e.t==='zap'){const d=e.v?.4:.2,lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5200;lp.connect(env(ctx,t,.003,d,.4,B));const o=osc(ctx,'sawtooth',f*4,t,d,lp);o.frequency.exponentialRampToValueAtTime(Math.max(40,f*.4),t+d);}
+ else if(e.t==='blip'){for(let k=0;k<e.k;k++){const tt=t+k*iv/4,fk=hz(e.n+e.s[k]),g=env(ctx,tt,.002,.1,.3,B),m=ctx.createGain();m.gain.setValueAtTime(fk*2.2,tt);m.gain.exponentialRampToValueAtTime(1,tt+.1);osc(ctx,'sine',fk*2.01,tt,.12,m);const c=osc(ctx,'sine',fk,tt,.12,g);m.connect(c.frequency);}}
+ else if(e.t==='sweep'){const d=Math.min(2.5,Math.max(.6,iv*4)),bp=ctx.createBiquadFilter();bp.type='bandpass';bp.Q.value=7;const n=ctx.createBufferSource();n.buffer=noise(ctx);n.loop=true;n.connect(bp);const g=ctx.createGain();bp.connect(g);g.connect(B);const a=e.v?d*.9:d*.1,r=d-a;g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.5,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d);bp.frequency.setValueAtTime(e.v?250:5000,t);bp.frequency.exponentialRampToValueAtTime(e.v?5000:250,t+d);n.start(t);n.stop(t+d+.05);}
+ else if(e.t==='chirp'){const dur=e.s.length*.03,g=env(ctx,t,.002,dur,.25,B),o=osc(ctx,'triangle',hz(e.n+12),t,dur,g);e.s.forEach((s,k)=>o.frequency.setValueAtTime(hz(e.n+12+s),t+k*.03));}
+ else if(e.t==='alien'){const d=iv*2.5,g=env(ctx,t,.04,d,.4,B),rm=ctx.createGain();rm.gain.value=0;rm.connect(g);const c=osc(ctx,'sine',f,t,d,rm);osc(ctx,'sine',rnd(90,220),t,d,rm.gain);const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5.5;lg.gain.value=f*.04;l.connect(lg);lg.connect(c.frequency);l.start(t);l.stop(t+d+.1);}
+}
+function seed(){
+ const on=Object.keys(sf.types).filter(k=>sf.types[k]),W={zap:1,blip:2,sweep:.3,chirp:.8,alien:.5};let idx=ri(2,6),pat=[];
+ for(let s=0;s<16;s++){const p=sf.density*(s%4===0?.45:s%2===0?.85:1);if(!on.length||Math.random()>p){pat.push(null);continue;}
+  const c=on.filter(k=>(k!=='sweep'||s%4===0)&&(k!=='alien'||s%2===0));if(!c.length){pat.push(null);continue;}
+  let r=Math.random()*c.reduce((a,k)=>a+W[k],0),t=c[0];for(const k of c){r-=W[k];if(r<=0){t=k;break;}}
+  idx=Math.max(0,Math.min(14,idx+ri(-2,2)));const e={t,n:idx,v:Math.random()<.5?1:0};
+  if(t==='blip'){e.k=ri(1,3);e.s=[0,1,2].map(()=>ri(-2,2));}if(t==='chirp')e.s=Array.from({length:ri(4,7)},()=>ri(-3,4));
+  pat.push(e);}
+ sf.pat=pat;strip();
+}
+function strip(){$('#sfStrip').innerHTML=(sf.pat||[]).map(e=>`<i class="${e?'h':''}">${e?L[e.t]:'·'}</i>`).join('');}
+window.sfStep=(step,t,iv,ctx)=>{if(!sf.on||!sf.pat||!fxNodes)return;const e=sf.pat[step%16];if(e)voice(ctx,e,t,iv);};
+const tg=o=>{$('#sfLab').classList.toggle('open',o);$('#sfBackdrop').classList.toggle('open',o);$('#sfLab').setAttribute('aria-hidden',!o);if(o){['toggleScratch','toggleSoundLab','toggleLivePad'].forEach(f=>{try{window[f]?.(false)}catch(e){}});if(!sf.pat)seed();}};
+$('#sfToggle').onclick=()=>tg(true);$('#sfClose').onclick=()=>tg(false);$('#sfBackdrop').onclick=()=>tg(false);
+$('#sfOn').onclick=e=>{sf.on=!sf.on;e.target.classList.toggle('on',sf.on);e.target.textContent=sf.on?'SF : ON':'SF : OFF';};
+$('#sfSeed').onclick=seed;
+$('#sfDensity').oninput=e=>{sf.density=e.target.value/100;$('#sfDensityV').textContent=e.target.value+'%';};
+$('#sfLevel').oninput=e=>{sf.level=e.target.value/100;$('#sfLevelV').textContent=e.target.value+'%';if(sf.bus)sf.bus.gain.value=sf.level*.55;};
+$('#sfTypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;sf.types[b.dataset.t]=sf.types[b.dataset.t]?0:1;b.classList.toggle('on',!!sf.types[b.dataset.t]);};
+$('#sfScale').onchange=e=>{sf.scale=e.target.value;};$('#sfRoot').onchange=e=>{sf.root=+e.target.value;};$('#sfOct').onchange=e=>{sf.oct=+e.target.value;};
+$('#sfAud').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const ctx=await ensureAudioGraph(),t=b.dataset.a;voice(ctx,{t,n:ri(3,8),v:ri(0,1),k:3,s:[0,2,-1],...(t==='chirp'?{s:[0,3,-2,4,1,-3]}:{})},ctx.currentTime+.03,.16);};
+})();
+</script>
+
 </body></html>
