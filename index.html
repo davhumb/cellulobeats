@@ -908,7 +908,7 @@ loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs()
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=20',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=21',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
 <style>
 #sfBackdrop{position:fixed;inset:0;background:#080806bb;z-index:98;opacity:0;pointer-events:none;transition:opacity .28s}#sfBackdrop.open{opacity:1;pointer-events:auto}
 #sfLab{position:fixed;z-index:99;top:0;right:0;height:100dvh;width:min(480px,96vw);overflow:auto;background:linear-gradient(155deg,#1b2a2c,#151a1c 55%,#0e1112);border-left:3px solid #4ee0d0;box-shadow:-18px 0 50px #000b;padding:16px 14px 28px;transform:translateX(105%);transition:transform .3s;color:#cfe;font:11px 'DM Mono',monospace}#sfLab.open{transform:none}
@@ -916,7 +916,8 @@ loadManifest();
 #sfLab section{border:1px solid #2f5a58;background:#101516;padding:11px;margin:10px 0}#sfLab h3{font:700 11px 'DM Mono';letter-spacing:1.5px;color:#58d6c8;margin:0 0 10px}
 #sfLab .row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}#sfLab button,#sfLab select{flex:1;min-height:38px;font:700 12px 'Barlow Condensed';letter-spacing:1px;background:#1d2a2b;color:#bff;border:1px solid #3d7d78;border-radius:4px}
 #sfLab button.on{background:#4ee0d0;color:#062;border-color:#bff}#sfLab button.big{background:#e2b34f;color:#1b1610;border-color:#ffe0a2;font-size:15px;min-height:46px}
-#sfLab .ctl{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:9px 0}#sfLab input[type=range]{width:100%;accent-color:#4ee0d0}
+#sfLab .row select{min-width:0}#sfLab .ctl{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;align-items:center;margin:9px 0}#sfLab input[type=range]{width:100%;accent-color:#4ee0d0}
+#sfPad{position:relative;height:190px;border:1px solid #3d7d78;border-radius:6px;background:radial-gradient(circle at 100% 100%,#27504d,#101516 70%);touch-action:none;overflow:hidden}#sfPad .lb{position:absolute;font:9px 'DM Mono';color:#58d6c8;opacity:.7}#sfPad .t{top:6px;left:50%;transform:translateX(-50%)}#sfPad .l{bottom:6px;left:8px}#sfPad .r{bottom:6px;right:8px}#sfDot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:#4ee0d0;box-shadow:0 0 22px #4ee0d0;pointer-events:none}
 #sfStrip{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}#sfStrip i{margin-top:0;font:700 10px 'DM Mono';text-align:center;padding:7px 0;background:#161d1e;color:#46908a;border-radius:2px;font-style:normal}#sfStrip i.h{background:#4ee0d0;color:#062}
 </style>
 <div id="sfBackdrop"></div>
@@ -925,6 +926,8 @@ loadManifest();
  <section><h3>01 — SEMER</h3>
   <div class="row"><button id="sfOn" class="on">SF : ON</button><button id="sfSeed" class="big">✦ SEMER</button></div>
   <div class="row"><select id="sfGap"><option value="2">Espacement : serré</option><option value="4">Espacement : aéré</option><option value="8" selected>Espacement : rare</option><option value="16">Espacement : très rare</option></select></div>
+  <div class="row"><select id="sfBrush"><option value="zap">Ajouter : ZAP</option><option value="blip">Ajouter : BLIP</option><option value="sweep">Ajouter : SWEEP</option><option value="chirp">Ajouter : CHIRP</option><option value="alien">Ajouter : ALIEN</option><option value="rev">Ajouter : REV</option><option value="tick">Ajouter : TICK</option><option value="tape">Ajouter : TAPE</option><option value="air">Ajouter : AIR</option><option value="skip">Ajouter : SKIP</option></select><button id="sfClear" style="flex:0 0 80px">VIDER</button></div>
+  <div style="color:#6fb;margin:2px 0 6px">Touche une case : vide = ajoute, pleine = supprime.</div>
   <div id="sfStrip"></div>
   <div class="ctl"><span>DENSITÉ</span><input id="sfDensity" type="range" min="5" max="90" value="35"><output id="sfDensityV">35%</output></div>
   <div class="ctl"><span>NIVEAU</span><input id="sfLevel" type="range" min="0" max="100" value="60"><output id="sfLevelV">60%</output></div>
@@ -933,7 +936,12 @@ loadManifest();
   <div class="row" id="sfTypes"><button class="on" data-t="rev">REV</button><button class="on" data-t="zap">ZAP</button><button class="on" data-t="blip">BLIP</button><button class="on" data-t="sweep">SWEEP</button><button class="on" data-t="chirp">CHIRP</button><button class="on" data-t="alien">ALIEN</button><button class="on" data-t="tick">TICK</button><button class="on" data-t="tape">TAPE</button><button class="on" data-t="air">AIR</button><button class="on" data-t="skip">SKIP</button></div>
   <div class="row" id="sfAud"><button data-a="rev">▶ rev</button><button data-a="zap">▶ zap</button><button data-a="blip">▶ blip</button><button data-a="sweep">▶ sweep</button><button data-a="chirp">▶ chirp</button><button data-a="alien">▶ alien</button><button data-a="tick">▶ tick</button><button data-a="tape">▶ tape</button><button data-a="air">▶ air</button><button data-a="skip">▶ skip</button></div>
  </section>
- <section><h3>03 — GAMME</h3>
+ <section><h3>03 — DÉFORMER</h3>
+  <div id="sfPad"><span class="lb t">↑ ANNEAU MÉTAL</span><span class="lb l">← FILTRE FERMÉ</span><span class="lb r">OUVERT →</span><i id="sfDot"></i></div>
+  <div class="row"><button id="sfHold">PAD : RETOUR</button><button id="sfDrone" class="on">DRONE : ON</button></div>
+  <div>Glisse le doigt : à gauche le son s'étouffe, en haut il devient métallique. Le drone te donne de la matière à déformer ; tout le module (motif compris) est déformé en direct.</div>
+ </section>
+ <section><h3>04 — GAMME</h3>
   <div class="row"><select id="sfScale"><option value="min5">Pentatonique mineure</option><option value="maj5">Pentatonique majeure</option><option value="dorian">Dorien</option><option value="phryg">Phrygien (sombre)</option><option value="whole">Ton entier (spatial)</option><option value="chrom">Chromatique</option></select>
   <select id="sfRoot"><option value="0">C</option><option value="1">C#</option><option value="2">D</option><option value="3">D#</option><option value="4">E</option><option value="5">F</option><option value="6">F#</option><option value="7">G</option><option value="8">G#</option><option value="9">A</option><option value="10">A#</option><option value="11">B</option></select>
   <select id="sfOct"><option value="-1">Octave −1</option><option value="0" selected>Octave 0</option><option value="1">Octave +1</option></select></div>
@@ -943,10 +951,11 @@ loadManifest();
 <script>
 (()=>{
 const SC={min5:[0,3,5,7,10],maj5:[0,2,4,7,9],dorian:[0,2,3,5,7,9,10],phryg:[0,1,3,5,7,8,10],whole:[0,2,4,6,8,10],chrom:[0,1,2,3,4,5,6,7,8,9,10,11]};
-const sf={on:true,density:.35,level:.6,scale:'min5',root:0,oct:0,types:{tick:1,tape:1,air:1,skip:1,rev:1,zap:1,blip:1,sweep:1,chirp:1,alien:1},gap:8,bar:-1,pat:null,bus:null,noise:null},L={tick:'T',tape:'K',air:'H',skip:'D',rev:'R',zap:'Z',blip:'B',sweep:'S',chirp:'C',alien:'A'};
+const sf={on:true,density:.35,level:.6,scale:'min5',root:0,oct:0,types:{tick:1,tape:1,air:1,skip:1,rev:1,zap:1,blip:1,sweep:1,chirp:1,alien:1},px:1,py:0,hold:false,drone:true,brush:'zap',gap:8,bar:-1,pat:null,bus:null,noise:null},L={tick:'T',tape:'K',air:'H',skip:'D',rev:'R',zap:'Z',blip:'B',sweep:'S',chirp:'C',alien:'A'};
 const rnd=(a,b)=>a+Math.random()*(b-a),ri=(a,b)=>Math.floor(rnd(a,b+1));
 const hz=i=>{const sc=SC[sf.scale],o=Math.floor(i/sc.length),d=((i%sc.length)+sc.length)%sc.length;return 440*Math.pow(2,(60+sf.root+sf.oct*12+12+o*12+sc[d]-69)/12);};
-function bus(ctx){if(!sf.bus||sf.bus.context!==ctx){sf.bus=ctx.createGain();sf.bus.connect(fxNodes.input);}sf.bus.gain.value=sf.level*.55;return sf.bus;}
+function bus(ctx){if(!sf.bus||sf.bus.context!==ctx){const b=ctx.createGain(),lp=ctx.createBiquadFilter(),dry=ctx.createGain(),rg=ctx.createGain(),wet=ctx.createGain(),o=ctx.createOscillator(),out=ctx.createGain();lp.type='lowpass';rg.gain.value=0;o.connect(rg.gain);o.start();b.connect(lp);lp.connect(dry);lp.connect(rg);rg.connect(wet);dry.connect(out);wet.connect(out);out.connect(fxNodes.input);sf.bus=b;sf.fx={lp,dry,wet,o};}sf.bus.gain.value=sf.level*.55;padApply();return sf.bus;}
+function padApply(){if(!sf.fx)return;const c=sf.bus.context.currentTime,{lp,dry,wet,o}=sf.fx,x=sf.px,y=sf.py;lp.frequency.setTargetAtTime(200*Math.pow(60,x),c,.02);lp.Q.setTargetAtTime(.7+y*8,c,.02);wet.gain.setTargetAtTime(y*.9,c,.02);dry.gain.setTargetAtTime(1-y*.6,c,.02);o.frequency.setTargetAtTime(40*Math.pow(15,y),c,.02);}
 function noise(ctx){if(!sf.noise||sf.noise.sampleRate!==ctx.sampleRate){const b=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;sf.noise=b;}return sf.noise;}
 function env(ctx,t,a,d,pk,out){const g=ctx.createGain();g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(pk,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d);g.connect(out);return g;}
 function osc(ctx,type,f,t,dur,dest){const o=ctx.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);o.connect(dest);o.start(t);o.stop(t+dur+.05);return o;}
@@ -975,12 +984,26 @@ function seed(){
  sf.pat=pat;strip();
 }
 function strip(){$('#sfStrip').innerHTML=(sf.pat||[]).map((e,i)=>`<i class="${e?'h':''}" style="${i%16===0?'margin-left:0':''}">${e?L[e.t]:'·'}</i>`).join('');}
+function mk(t,s){const pa=rnd(-.85,.85),m=s%16,e={t,n:ri(3,9),v:Math.random()<.5?1:0,pa,pb:Math.random()<.6?-pa:pa};if(t==='blip'){e.k=ri(1,3);e.s=[0,1,2].map(()=>ri(-2,2));}if(t==='tick')e.k=ri(1,3);if(t==='skip')e.k=ri(3,5);if(t==='chirp')e.s=Array.from({length:ri(4,7)},()=>ri(-3,4));if(t==='rev')e.d=m===0?4:16-m;return e;}
 window.sfReset=()=>{sf.bar=-1;};
 window.sfStep=(step,t,iv,ctx)=>{if(step===0)sf.bar=(sf.bar??-1)+1;if(!sf.on||!sf.pat||!fxNodes)return;const e=sf.pat[(((sf.bar||0)%4)*16)+step];if(e)voice(ctx,e,t,iv);};
 const tg=o=>{$('#sfLab').classList.toggle('open',o);$('#sfBackdrop').classList.toggle('open',o);$('#sfLab').setAttribute('aria-hidden',!o);if(o){['toggleScratch','toggleSoundLab','toggleLivePad'].forEach(f=>{try{window[f]?.(false)}catch(e){}});if(!sf.pat)seed();}};
 $('#sfToggle').onclick=()=>tg(true);$('#sfClose').onclick=()=>tg(false);$('#sfBackdrop').onclick=()=>tg(false);
 $('#sfOn').onclick=e=>{sf.on=!sf.on;e.target.classList.toggle('on',sf.on);e.target.textContent=sf.on?'SF : ON':'SF : OFF';};
-$('#sfSeed').onclick=seed;$('#sfGap').onchange=e=>{sf.gap=+e.target.value;seed();};
+$('#sfSeed').onclick=seed;
+$('#sfBrush').onchange=e=>{sf.brush=e.target.value;};
+$('#sfClear').onclick=()=>{sf.pat=Array(64).fill(null);strip();};
+$('#sfStrip').onclick=async e=>{const c=e.target.closest('i');if(!c)return;const i=[...$('#sfStrip').children].indexOf(c);if(!sf.pat)sf.pat=Array(64).fill(null);if(sf.pat[i]){sf.pat[i]=null;}else{sf.pat[i]=mk(sf.brush,i);const ctx=await ensureAudioGraph();voice(ctx,sf.pat[i],ctx.currentTime+.03,.16);}strip();};
+const pad=$('#sfPad'),dot=$('#sfDot');let drone=null;
+const place=()=>{dot.style.left=sf.px*100+'%';dot.style.top=(1-sf.py)*100+'%';};
+const setXY=e=>{const r=pad.getBoundingClientRect();sf.px=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));sf.py=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));place();padApply();};
+pad.addEventListener('pointerdown',async e=>{e.preventDefault();pad.setPointerCapture(e.pointerId);sf.down=true;setXY(e);if(sf.drone){const ctx=await ensureAudioGraph();if(!sf.down)return;const B=bus(ctx),o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;o.type='sawtooth';o.frequency.value=hz(5);g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.25,t+.03);o.connect(g);g.connect(B);o.start();drone={o,g,ctx};}});
+pad.addEventListener('pointermove',e=>{if(sf.down)setXY(e);});
+const padUp=()=>{sf.down=false;if(drone){const t=drone.ctx.currentTime;drone.g.gain.setTargetAtTime(0,t,.05);drone.o.stop(t+.4);drone=null;}if(!sf.hold){sf.px=1;sf.py=0;place();padApply();}};
+pad.addEventListener('pointerup',padUp);pad.addEventListener('pointercancel',padUp);
+$('#sfHold').onclick=e=>{sf.hold=!sf.hold;e.target.textContent=sf.hold?'PAD : GARDER':'PAD : RETOUR';};
+$('#sfDrone').onclick=e=>{sf.drone=!sf.drone;e.target.classList.toggle('on',sf.drone);};
+place();$('#sfGap').onchange=e=>{sf.gap=+e.target.value;seed();};
 $('#sfDensity').oninput=e=>{sf.density=e.target.value/100;$('#sfDensityV').textContent=e.target.value+'%';};
 $('#sfLevel').oninput=e=>{sf.level=e.target.value/100;$('#sfLevelV').textContent=e.target.value+'%';if(sf.bus)sf.bus.gain.value=sf.level*.55;};
 $('#sfTypes').onclick=e=>{const b=e.target.closest('button');if(!b)return;sf.types[b.dataset.t]=sf.types[b.dataset.t]?0:1;b.classList.toggle('on',!!sf.types[b.dataset.t]);};
