@@ -313,8 +313,8 @@ input[type=range]{accent-color:#d68a43;width:100%}
  <section style="display:grid;gap:10px;align-content:start">
   <section class="module">
    <div class="module-title">Export <small>WAV</small></div>
-   <div class="song-controls"><select id="exportBars" style="width:auto"><option value="2">2 mesures</option><option value="4" selected>4 mesures</option><option value="8">8 mesures</option><option value="16">16 mesures</option></select><button id="exportWav">⬇ EXPORT WAV</button><span id="exportStatus" class="note" aria-live="polite"></span></div>
-   <p class="note">Exporte le pattern affiché, répété sur le nombre de mesures choisi.</p>
+   <div class="song-controls"><button id="exportWav">⬇ EXPORT WAV</button><span id="exportStatus" class="note" aria-live="polite"></span></div>
+   <p class="note">Exporte les patterns A, B, C et D joués une fois chacun, en un seul WAV 24 bits. Nom du fichier : modèle, BPM et patterns.</p>
    <div hidden><button id="clearSong"></button><button id="playSong"></button><button id="restartSong"></button><button id="loopSong"></button><div id="songLine"></div><div id="songDuration"></div></div>
   </section>
   <section class="module library">
@@ -773,16 +773,16 @@ function finishWavExport(){
  try{
   if(exportProcessor){exportProcessor.onaudioprocess=null;exportProcessor.disconnect();}
   if(exportMute)exportMute.disconnect();
-  const wav=encodeWav(exportChunks,state.audio.sampleRate),url=URL.createObjectURL(wav),a=document.createElement('a');
-  const chosen=$('#producerSelect').selectedOptions[0]?.textContent||'Custom Song',model=chosen.replace(/^\d+\s*[·.-]\s*/,'').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'Custom';
-  a.href=url;a.download='Celluloid_'+model+'_'+Math.round(state.tempo)+'BPM.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const wav=window.celluloidWav24?window.celluloidWav24(exportChunks,state.audio.sampleRate):encodeWav(exportChunks,state.audio.sampleRate),url=URL.createObjectURL(wav),a=document.createElement('a');
+  const chosen=$('#producerSelect').selectedIndex>0?$('#producerSelect').selectedOptions[0].textContent:'Custom',model=chosen.replace(/^\d+\s*[·.-]\s*/,'').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'Custom';
+  a.href=url;a.download=model+'_'+Math.round(state.tempo)+'BPM_'+(state.exportTag||'A')+'.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
   $('#exportStatus').textContent='WAV prêt · '+Math.round(wav.size/1024/1024*10)/10+' MB';
  }catch(e){console.error(e);$('#exportStatus').textContent='Erreur pendant la création du WAV.';}
  state.song=[];exportProcessor=null;exportMute=null;exportChunks=[];state.exporting=false;state.exportFinishTimer=null;if(state.exportPreviousLoop!==undefined){state.songLoop=state.exportPreviousLoop;$('#loopSong').textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';$('#loopSong').classList.toggle('active',state.songLoop);$('#loopSong').setAttribute('aria-pressed',String(state.songLoop));delete state.exportPreviousLoop;}$('#exportWav').disabled=false;$('#exportWav').textContent='⬇ EXPORT WAV';
 }
 async function exportSongWav(){
  if(state.exporting)return;
- state.song=[{pattern:state.pattern,repeats:+$('#exportBars').value||4}];
+ const pats=['A','B','C','D'].filter(p=>names.some(n=>(state.patterns[p]?.[n]||[]).length));if(!pats.length){$('#exportStatus').textContent='Tous les patterns sont vides.';return;}state.exportTag=pats.join('');state.song=pats.map(pattern=>({pattern,repeats:1}));
  const button=$('#exportWav'),previousLoop=state.songLoop;button.disabled=true;button.textContent='PRÉPARATION…';$('#exportStatus').textContent='Chargement des sons…';
  try{
   for(const n of names){const url=state.samples[n];if(url&&url!=='__demo'&&!sampleBuffers[url]){const b=await fetchSample(url);if(b)sampleBuffers[url]=b;}}
@@ -790,7 +790,7 @@ async function exportSongWav(){
   exportChunks=[];exportProcessor=ctx.createScriptProcessor(4096,2,2);exportMute=ctx.createGain();exportMute.gain.value=0;
   exportProcessor.onaudioprocess=e=>{const l=new Float32Array(e.inputBuffer.getChannelData(0)),r=new Float32Array(e.inputBuffer.numberOfChannels>1?e.inputBuffer.getChannelData(1):e.inputBuffer.getChannelData(0));exportChunks.push([l,r]);};
   fxNodes.masterOut.connect(exportProcessor);exportProcessor.connect(exportMute);exportMute.connect(ctx.destination);
-  state.exporting=true;state.exportFinishTimer=null;state.exportPreviousLoop=previousLoop;state.songMode=true;state.songIndex=0;state.songRepeatRemaining=normalizeSongItem(state.song[0]).repeats;state.songLoop=false;switchPattern(songPattern(state.song[0]));button.textContent='EXPORT EN COURS…';$('#exportStatus').textContent='Lecture du pattern · une seule fois';play();
+  state.exporting=true;state.exportFinishTimer=null;state.exportPreviousLoop=previousLoop;state.songMode=true;state.songIndex=0;state.songRepeatRemaining=normalizeSongItem(state.song[0]).repeats;state.songLoop=false;switchPattern(songPattern(state.song[0]));button.textContent='EXPORT EN COURS…';$('#exportStatus').textContent='Lecture de '+state.exportTag.split('').join(' → ')+' · une fois chacun';play();
  }catch(e){console.error(e);state.exporting=false;if(state.exportPreviousLoop!==undefined){state.songLoop=state.exportPreviousLoop;$('#loopSong').textContent=state.songLoop?'↻ BOUCLE ACTIVÉE':'↻ LOOP DÉSACTIVÉE';$('#loopSong').classList.toggle('active',state.songLoop);$('#loopSong').setAttribute('aria-pressed',String(state.songLoop));delete state.exportPreviousLoop;}button.disabled=false;button.textContent='⬇ EXPORT WAV';$('#exportStatus').textContent='Impossible de préparer l’export.';if(exportProcessor)exportProcessor.disconnect();if(exportMute)exportMute.disconnect();exportProcessor=null;exportMute=null;}
 }
 $('#exportWav').onclick=exportSongWav;
@@ -931,7 +931,7 @@ loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs()
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=26',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=27',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
 <style>
 #sfBackdrop{position:fixed;inset:0;background:#050809bb;z-index:98;opacity:0;pointer-events:none;transition:opacity .28s}#sfBackdrop.open{opacity:1;pointer-events:auto}
 #sfLab{position:fixed;z-index:99;top:0;right:0;height:100dvh;width:min(480px,96vw);overflow:auto;background:linear-gradient(155deg,#1b2a2c,#151a1c 55%,#0e1112);border-left:3px solid #4ee0d0;box-shadow:-18px 0 50px #000b;padding:16px 14px 28px;transform:translateX(105%);transition:transform .3s;color:#cfe;font:11px 'DM Mono',monospace}#sfLab.open{transform:none}
@@ -1051,7 +1051,7 @@ function stop(){if(!proc)return;clearInterval(timer);const ctx=state.audio;try{f
  if(!chunks.length)return;const blob=wav24(chunks,ctx.sampleRate),model=($('#producerSelect').selectedIndex>0?$('#producerSelect').selectedOptions[0].textContent:'Custom').replace(/^\d+\s*[·.-]\s*/,'').replace(/[^a-z0-9_-]+/gi,'_').replace(/^_+|_+$/g,'')||'Custom',url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='Celluloid_REC_'+model+'_'+Math.round(state.tempo)+'BPM.wav';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);chunks=[];}
 btn.onclick=()=>{if(busy)return;proc?stop():start();};
-window.celluloidRecTest={stop};
+window.celluloidRecTest={stop};window.celluloidWav24=wav24;
 // appui long sur un pas = probabilité (100 > 75 > 50 > 25)
 const T=$('#tracks');let lp=null,done=false;
 T.addEventListener('pointerdown',e=>{const b=e.target.closest('.step.on');done=false;if(!b)return;const n=b.closest('.track').dataset.track,s=+b.dataset.step;clearTimeout(lp);lp=setTimeout(()=>{const a=state.patterns[state.pattern][n].map(h=>typeof h==='number'?{step:h,velocity:1}:h),i=a.findIndex(h=>Math.floor(h.step)===s);if(i<0)return;const p=a[i].prob===undefined?1:a[i].prob,nx={1:.75,.75:.5,.5:.25,.25:1}[p]??1;a[i]={...a[i],prob:nx};state.patterns[state.pattern][n]=a;done=true;if(navigator.vibrate)navigator.vibrate(12);renderSteps();scheduleSave();},450);});
