@@ -616,47 +616,29 @@ function fillSamples(n,items){
 }
 async function loadManifest(){
  let url=$('#manifestUrl').value.trim();if(!url){$('#libraryStatus').textContent='Ajoute l’URL raw du fichier sounds/library.json.';return;}
- localStorage.setItem('cd_manifest',url);$('#libraryStatus').textContent='Chargement de la bibliothèque…';
+ localStorage.setItem('cd_manifest',url);$('#libraryStatus').textContent='Lecture des dossiers du repo…';
  try{
-  let res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error('HTTP '+res.status);let data=await res.json();let root=new URL('../',url);
-  const map=[['KICK','kicks'],['SNARE','snares'],['HATS','hihats'],['PERCU',['claps','percu']],['ROLLS','rolls']];
+  // Les dossiers du repo font foi : library.json n'est plus lu.
+  const [owner,repo,branch,...rest]=new URL(url).pathname.split('/').filter(Boolean),soundsPath=rest.slice(0,-1).join('/');
+  const res=await fetch('https://api.github.com/repos/'+owner+'/'+repo+'/git/trees/'+encodeURIComponent(branch)+'?recursive=1',{cache:'no-store'});
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const tree=(await res.json()).tree||[];
+  const folders={KICK:['kicks','kick'],SNARE:['snares','snare'],HATS:['hats','hat','hihats','hihat'],PERCU:['claps','clap','percu','perçus'],ROLLS:['rolls','roll']};
+  const prefix=soundsPath?soundsPath.toLowerCase()+'/':'';
   let total=0;
-  for(const [instrument,cat] of map){
-   let list=(Array.isArray(cat)?cat:[cat]).flatMap(key=>data[key]||data.samples?.[key]||[]);
-   let items=list.map((x,j)=>{let path=typeof x==='string'?x:(x.path||x.url||x.file);let name=typeof x==='string'?instrument+' '+String(j+1).padStart(2,'0'):(x.name||instrument+' '+String(j+1).padStart(2,'0'));return {name,url:new URL(path,root).href};});
+  for(const [instrument,list] of Object.entries(folders)){
+   const items=tree.filter(x=>x.type==='blob'&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.path)&&list.some(f=>x.path.toLowerCase().startsWith(prefix+f+'/')))
+    .map(x=>({name:x.path.split('/').pop(),url:'https://raw.githubusercontent.com/'+owner+'/'+repo+'/'+branch+'/'+x.path.split('/').map(encodeURIComponent).join('/')}));
    fillSamples(instrument,items);total+=items.length;
   }
-  const manifestParts=new URL(url).pathname.split('/').filter(Boolean),repoOwner=manifestParts[0],repoName=manifestParts[1],repoBranch=manifestParts[2],soundsPath=manifestParts.slice(3,-1).join('/');
-  // Scan the complete Git tree in one request instead of the Contents API.
-  try{
-   const treeUrl='https://api.github.com/repos/'+repoOwner+'/'+repoName+'/git/trees/'+encodeURIComponent(repoBranch)+'?recursive=1';
-   const treeRes=await fetch(treeUrl,{cache:'no-store'});
-   if(!treeRes.ok)throw Error('Git tree HTTP '+treeRes.status);
-   const treeData=await treeRes.json();
-   if(treeData.truncated)throw Error('Git tree truncated');
-   const folderMap=[['kicks','KICK'],['snares','SNARE'],['hats','HATS'],['hihats','HATS'],['claps','PERCU'],['percu','PERCU'],['perçus','PERCU'],['rolls','ROLLS']];
-   const seenByInstrument={};
-   names.forEach(n=>seenByInstrument[n]=new Set([...$('#sample-'+n).options].map(o=>o.value)));
-   const addedByInstrument={};
-   for(const [folder,instrument] of folderMap){
-    const prefix=soundsPath+'/'+folder+'/';
-    const files=(treeData.tree||[]).filter(x=>x.type==='blob'&&x.path.startsWith(prefix)&&/\.(wav|mp3|ogg|m4a|aiff?)$/i.test(x.path));
-    for(const file of files){
-     const src='https://raw.githubusercontent.com/'+repoOwner+'/'+repoName+'/'+repoBranch+'/'+file.path;
-     if(seenByInstrument[instrument].has(src))continue;
-     const sel=$('#sample-'+instrument),o=document.createElement('option');
-     o.value=src;o.textContent=file.path.split('/').pop();sel.appendChild(o);
-     seenByInstrument[instrument].add(src);
-     addedByInstrument[instrument]=(addedByInstrument[instrument]||0)+1;
-     total++;
-    }
-   }
-   console.info('Celluloïd sample scan',addedByInstrument,'tree entries:',(treeData.tree||[]).length);
-  }catch(scanError){
-   console.warn('Complete sample scan failed; manifest samples remain available.',scanError);
-  }
-  names.forEach(n=>{const sel=$('#sample-'+n),wanted=state.samples[n];if(wanted&&[...sel.options].some(o=>o.value===wanted))sel.value=wanted;state.samples[n]=sel.value||'';});Object.keys(sampleBuffers).forEach(key=>{if(!key.startsWith('blob:'))delete sampleBuffers[key];});saveSampleCatalog();scheduleSave();for(const n of names){const selected=state.samples[n];if(selected&&selected!=='__demo'&&!sampleBuffers[selected]){const buf=await fetchSample(selected);if(buf)sampleBuffers[selected]=buf;}}$('#libraryStatus').textContent='Bibliothèque chargée : '+total+' samples disponibles.';
- }catch(e){$('#libraryStatus').textContent='Erreur de chargement : vérifie URL, JSON et accès public GitHub.';}
+  names.forEach(n=>{const sel=$('#sample-'+n);if(!sel)return;const wanted=state.samples[n];
+   if(wanted&&[...sel.options].some(o=>o.value===wanted))sel.value=wanted;
+   else if(wanted&&wanted!=='__demo'){const first=[...sel.options].find(o=>o.value.startsWith('http'));sel.value=first?first.value:'';}
+   state.samples[n]=sel.value||'';});
+  Object.keys(sampleBuffers).forEach(key=>{if(!key.startsWith('blob:'))delete sampleBuffers[key];});saveSampleCatalog();scheduleSave();
+  for(const n of names){const selected=state.samples[n];if(selected&&selected!=='__demo'&&!sampleBuffers[selected]){const buf=await fetchSample(selected);if(buf)sampleBuffers[selected]=buf;}}
+  $('#libraryStatus').textContent='Bibliothèque chargée : '+total+' samples disponibles.';
+ }catch(e){console.warn(e);$('#libraryStatus').textContent='Impossible de lire le repo ('+e.message+'). Réessaie plus tard.';}
 }
 $('#loadLibrary').onclick=loadManifest;
 $('#demoSounds').onclick=()=>{names.forEach(n=>fillSamples(n,[]));names.forEach(n=>{$('#sample-'+n).value='__demo';state.samples[n]='__demo';});$('#libraryStatus').textContent='Sons synthétiques intégrés activés.';};
@@ -931,7 +913,7 @@ loadSaved();makeTracks();renderInstruments();restoreSampleCatalog();setupKnobs()
 const savedManifest=localStorage.getItem('cd_manifest');if(savedManifest)$('#manifestUrl').value=savedManifest;
 loadManifest();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=33',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))).then(()=>navigator.serviceWorker.register('./sw.js?v=34',{updateViaCache:'none'})).then(reg=>reg.update()).catch(e=>console.warn('PWA offline cache unavailable',e)));}</script>
 <style>
 #sfBackdrop{position:fixed;inset:0;background:#080706bb;z-index:98;opacity:0;pointer-events:none;transition:opacity .28s}#sfBackdrop.open{opacity:1;pointer-events:auto}
 #sfLab{position:fixed;z-index:99;top:0;right:0;height:100dvh;width:min(480px,96vw);overflow:auto;background:linear-gradient(155deg,#2b261c,#1d1a14 55%,#13110d);border-left:3px solid #cba863;box-shadow:-18px 0 50px #000b;padding:16px 14px 28px;transform:translateX(105%);transition:transform .3s;color:#cfe;font:11px 'DM Mono',monospace}#sfLab.open{transform:none}
