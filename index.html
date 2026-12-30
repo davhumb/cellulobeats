@@ -1125,149 +1125,129 @@ details.lab-adv{border-top:1px solid #7a5e26;margin-top:8px;padding-top:4px}
 #sfLab button.on{background:#e0601f;color:#fff}
 
 
-/* CELLULOID METAL FINISH — visual skin only */
+/* CELLULOID — REAL BRUSHED METAL SKIN (CSS ONLY)
+   Single source of truth: replaces the previous overlapping silver themes. */
 :root{
- --bg:#17191b;--panel:#aeb3b6;--panel2:#777e83;--ink:#171b1e;--muted:#4b555b;
- --orange:#d66b32;--yellow:#e4a04e;--green:#b7c1c5;--red:#b64b3c;
- --line:#555d62;--shadow:0 5px 0 #34393d,0 9px 18px #0009;
+ --bg:#171c20;--panel:#aeb8bd;--panel2:#7b878d;--ink:#20282d;--muted:#56636a;
+ --orange:#d66b32;--yellow:#e4a04e;--green:#aebdc2;--red:#b64b3c;
+ --line:#68757b;--shadow:0 5px 0 #424d53,0 10px 22px #0009;
 }
-body{background:radial-gradient(ellipse at 50% -10%,#687178 0,#30363a 42%,#111416 100%);color:#e5e8e9}
-.machine{background:linear-gradient(135deg,#d9dddf 0%,#8d969b 9%,#c2c8cb 18%,#70797e 38%,#b5bdc1 57%,#737c81 78%,#c5cbce 100%);border:2px solid #e3e7e9;box-shadow:0 20px 55px #000c,inset 0 2px 2px #fff,inset 0 -3px 7px #30373b;padding:12px}
-.machine:before{border-color:#535c61;box-shadow:inset 0 1px 2px #fff8}
-header{border-bottom:1px solid #5b656b}
-.logo{border-color:#e4e8e9;background:radial-gradient(circle,#343b3f 0 32%,#8e999e 34% 48%,#30383c 50% 56%,#dce1e3 58% 64%,#566168 66%);box-shadow:inset 0 0 8px #000,0 2px 4px #0008}
-h1{color:#20272b;text-shadow:1px 1px #fff9,0 -1px #59636a}
+body{
+ background:
+  radial-gradient(ellipse at 50% 0%,#59666d 0%,#303a40 36%,#171d21 78%,#0d1215 100%);
+ color:#e4e9eb;
+}
+.machine{
+ position:relative;
+ background-color:#9ca8ae;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0,rgba(255,255,255,.13) 1px,rgba(25,34,39,.10) 2px,rgba(25,34,39,.10) 3px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0,rgba(255,255,255,.035) 1px,transparent 1px,transparent 5px),
+  linear-gradient(112deg,#eef2f3 0%,#aeb9be 8%,#dce2e5 16%,#7d898f 31%,#cbd3d7 45%,#89969c 58%,#e0e5e7 72%,#7c898f 86%,#cbd3d6 100%);
+ border:2px solid #e8edef;border-radius:13px;
+ box-shadow:0 22px 58px #000d,inset 0 2px 3px #fff,inset 0 -4px 9px #3d484e;
+ padding:12px;
+}
+.machine:before{
+ border:1px solid #56636a;
+ box-shadow:inset 0 1px 2px #fff9,0 0 0 1px #ffffff38;
+}
+header{border-bottom:1px solid #657279}
+.logo{
+ border:2px solid #e8edef;
+ background:radial-gradient(circle,#273238 0 31%,#9ba8ae 33% 48%,#39464d 50% 56%,#e0e6e8 58% 64%,#66747b 66%);
+ box-shadow:inset 0 1px 6px #000b,0 2px 5px #0007;
+}
+h1{color:#20292e;text-shadow:0 1px #fff,0 -1px #66747a}
 h1 small{color:#4d5b62}
-.display{background:linear-gradient(145deg,#101719,#263237);border:2px solid #d5dcdf;box-shadow:inset 0 0 13px #000,0 1px 2px #fff8}
-.display strong{color:#d9e7d5;text-shadow:0 0 7px #9dc79c}.display span{color:#9eb6a5}
-button{color:#20272a;border:1px solid #59646a;background:linear-gradient(180deg,#f1f3f4 0%,#c5cbce 22%,#8d979c 48%,#c5cbce 72%,#737e84 100%);border-radius:5px;box-shadow:0 3px 0 #4a5358,inset 0 1px 1px #fff,inset 0 -1px 2px #566168;text-shadow:0 1px #fff8}
-button:active{box-shadow:0 1px 0 #4a5358,inset 0 2px 4px #4a535866}
-button.active,.primary{background:linear-gradient(180deg,#f4a66c,#d66b32 45%,#98431f);border-color:#f6c39d;color:#fff4e9;text-shadow:0 1px 2px #57250f;box-shadow:0 3px 0 #62321e,inset 0 1px #ffd2ad}
-.module,.sequencer{background:linear-gradient(145deg,#d5dadd 0%,#aeb6ba 18%,#7d888e 52%,#c3cace 100%);border:1px solid #e9edef;border-radius:7px;box-shadow:0 4px 0 #505a60,0 7px 15px #0006,inset 0 1px #fff,inset 0 -2px 5px #5c666c;color:#182024}
-.module-title{color:#202a2f;text-shadow:0 1px #fff9}.module-title small{color:#45545b}
-.knob{border:2px solid #343d42;background:radial-gradient(circle at 32% 24%,#f8fafb 0,#c6cdd0 18%,#737e84 43%,#3c464b 62%,#1b2226 76%);box-shadow:0 4px 5px #0009,inset 0 2px 2px #fff,inset 0 -2px 3px #20282c}
-.knob:before{background:#e5a15a;box-shadow:0 0 4px #ffcf9b}.knob:after{border-color:#edf1f2;opacity:.5}
-.knob-value,.control label{color:#34434a}.tempo-read{color:#27343a;text-shadow:0 1px #fff9}
+.display{
+ background:linear-gradient(145deg,#091013,#1c292e 65%,#0b1215);
+ border:2px solid #d5dfe2;box-shadow:inset 0 0 15px #000,0 1px 2px #fff8;
+}
+.display strong{color:#d9e7d5;text-shadow:0 0 7px #9dc79c}
+.display span{color:#9eb6a5}
+button{
+ color:#263137;
+ background-color:#aeb8bd;
+ background-image:
+  repeating-linear-gradient(0deg,#ffffff16 0,#ffffff16 1px,#26323812 2px,#26323812 3px),
+  linear-gradient(180deg,#f8fafb 0%,#d9dfe2 14%,#aab5ba 48%,#e1e6e8 53%,#77858b 100%);
+ border:1px solid #e9eef0;border-radius:6px;
+ box-shadow:0 3px 0 #4a565c,0 4px 7px #0006,inset 0 1px 1px #fff,inset 0 -1px 2px #536067;
+ text-shadow:0 1px #fff9;
+}
+button:active{box-shadow:inset 0 2px 5px #303a3f99;transform:translateY(1px)}
+button.active,.primary,.fill-controls .primary{
+ color:#fff7f0;
+ background-image:linear-gradient(180deg,#ffd0a6 0%,#ee9a5c 25%,#d66b32 56%,#9b4524 100%);
+ border-color:#f6c39d;
+ box-shadow:0 3px 0 #65331d,0 4px 6px #0005,inset 0 1px 1px #ffe7d4;
+ text-shadow:0 1px 2px #71371f;
+}
+.module,.sequencer,.instrument,details.module{
+ color:#20282d;
+ background-color:#aeb8bd;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.11) 0,rgba(255,255,255,.11) 1px,rgba(30,40,45,.08) 2px,rgba(30,40,45,.08) 3px),
+  linear-gradient(145deg,#f0f3f4 0%,#c5cdd1 15%,#89969c 43%,#d2d9dc 62%,#8d999f 83%,#cbd2d5 100%);
+ border:1px solid #eef2f3;border-radius:8px;
+ box-shadow:0 4px 0 #505c62,0 7px 15px #0006,inset 0 1px 1px #fff,inset 0 -2px 5px #59666c;
+}
+.module-title,.seq-head h2,.instrument h3,.track-label{color:#303b40;text-shadow:0 1px #fff9}
+.module-title small,.note,.status,.fill-note,#fillStatus,footer{color:#59676e}
+.knob{
+ border:2px solid #344047;
+ background:radial-gradient(circle at 30% 22%,#fff 0%,#d8e0e3 10%,#aab6bb 28%,#65737a 52%,#303b41 76%,#151d21 100%);
+ box-shadow:0 4px 6px #0009,inset 0 2px 2px #fff,inset 0 -2px 3px #182126;
+}
+.knob:before{background:#e5a15a;box-shadow:0 0 4px #ffcf9b}
+.knob:after{border:1px solid #edf2f3;opacity:.65}
+.knob-value,.control label{color:#46545a}
+.tempo-read{color:#27343a;text-shadow:0 1px #fff9}
 .pattern-btn.active{background:linear-gradient(#f3b36e,#b85a2c);color:#fff;border-color:#ffe0bd}
-.track-label{color:#273238;text-shadow:0 1px #fff9}
-.step{border-color:#68747a;background:linear-gradient(180deg,#343d42,#151b1e 55%,#414b50);box-shadow:inset 0 1px 2px #9ca7ac66,0 2px #4d575c}
-.step.on{background:linear-gradient(180deg,#ffc27d,#dc783b 52%,#8f3e20);border-color:#ffe0bd;box-shadow:0 0 8px #f08a4c88,inset 0 1px #ffe4c9}
-.step.on:after{background:#fff0df}.step.playhead{outline-color:#fff;box-shadow:0 0 0 2px #30383d}
+.step{
+ border:1px solid #aab4b8;
+ background:linear-gradient(180deg,#58646a 0%,#1d2529 48%,#4c585e 100%);
+ box-shadow:inset 0 1px 2px #dce2e455,0 2px #4d575c;
+}
+.step.on{background:linear-gradient(180deg,#ffc997 0%,#e77e42 48%,#a44925 100%);border-color:#ffe0bd;box-shadow:0 0 8px #f08a4c88,inset 0 1px #ffe4c9}
+.step.on:after{background:#fff0df}
+.step.playhead{outline:2px solid #fff;outline-offset:1px}
 .step.roll.on{background:linear-gradient(#d7e0e3,#738087);border-color:#f1f4f5}
-.instrument{background:linear-gradient(145deg,#d4dadd,#899399 55%,#c1c8cb);border:1px solid #edf1f2;box-shadow:0 3px 0 #4d575d, inset 0 1px #fff}
-.instrument h3{color:#263238;text-shadow:0 1px #fff9}
-.instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{background:linear-gradient(#1b2428,#303b40);color:#e0e7e9;border:1px solid #d1d9dc;box-shadow:inset 0 2px 5px #0009}
+.instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{
+ background:linear-gradient(180deg,#263137,#101719);color:#e0e7e9;
+ border:1px solid #d1d9dc;box-shadow:inset 0 2px 6px #000b,inset 0 1px #647178;
+}
 .song-line,.song-loop-bar{background:linear-gradient(145deg,#273136,#111719);border:1px solid #69767c;box-shadow:inset 0 2px 7px #0009;color:#e0e6e8}
-.song-item{background:linear-gradient(#d7dcde,#8e999e);border-color:#566168;color:#182024}.song-pattern{background:linear-gradient(#e9a46c,#a74e26);color:#fff}.song-repeat{color:#34434a}
+.song-item{background:linear-gradient(#d7dcde,#8e999e);border-color:#566168;color:#182024}
+.song-pattern{background:linear-gradient(#e9a46c,#a74e26);color:#fff}
+.song-repeat{color:#34434a}
 .producer{color:#e1e7e9;background:linear-gradient(#48545a,#20292d);border:1px solid #78858b;box-shadow:inset 0 1px #aab4b8}
 .producer.active{border-color:#ffd0a8;background:linear-gradient(#e8a36a,#a94c27);color:#fff}
-.note,.status,.fill-note,#fillStatus{color:#46545a}
-footer{color:#36434a}
 input[type=range]{accent-color:#d66b32}
-.ms{background:linear-gradient(#3b454a,#161d20);border-color:#849197;color:#e6edef}.ms.on.m{background:#b94d3b;color:white}.ms.on.s{background:#e7a05d;color:#20272a}
-#soundLab,#scratchDeck{background:linear-gradient(145deg,#d1d7da,#7f8a90 55%,#bac2c6);color:#182126;border-color:#e2a06b}
-#soundLab .lab-head,#scratchDeck .lab-head{border-color:#59666d}#soundLab h2,#scratchDeck h2,#soundLab .lab-section h3,#scratchDeck .scratch-section h3{color:#27343a}
+.ms{background:linear-gradient(#3b454a,#161d20);border-color:#849197;color:#e6edef}
+.ms.on.m{background:#b94d3b;color:white}
+.ms.on.s{background:#e7a05d;color:#20272a}
+#soundLab,#scratchDeck{background:linear-gradient(145deg,#cbd3d6,#7d898f 55%,#bac3c7);color:#182126;border-color:#e2a06b}
+#soundLab .lab-head,#scratchDeck .lab-head{border-color:#59666d}
+#soundLab h2,#scratchDeck h2,#soundLab .lab-section h3,#scratchDeck .scratch-section h3{color:#27343a}
 #soundLab .lab-section,#scratchDeck .scratch-section{background:linear-gradient(145deg,#293338,#12191c);border-color:#77848a;color:#e1e8ea;box-shadow:inset 0 2px 8px #0009}
 #soundLab .lab-track strong,#soundLab label.lab-control,#scratchDeck .scratch-control{color:#dce4e6}
 #soundLab output,#scratchDeck output,#scratchStatus{color:#f0b37b}
 #labTooltip{background:#dce2e4;color:#20282c;border-color:#657178}
 #scratchFader{background:linear-gradient(145deg,#e1e5e6,#77838a 55%,#c1c9cc);border-color:#e4eaec;color:#20292d;box-shadow:inset 0 2px 5px #fff,0 4px 0 #4b555b}
 #scratchFader small{color:#39474d}
-.fill-lab{border-color:#66737a}
-.fill-controls .primary{background:linear-gradient(#f4a66c,#d66b32 45%,#98431f);color:#fff;border-color:#f6c39d}
-.custom-breaks select{color:#e0e7e9}
-@media(max-width:560px){.machine{background:linear-gradient(145deg,#cbd1d4,#7d888e 52%,#b8c0c4)}}
-
-
-/* REFINED ALUMINIUM — brighter, finer brushed-metal material */
-.machine{
- background-color:#aeb6ba;
- background-image:repeating-linear-gradient(0deg,#ffffff0a 0,#ffffff0a 1px,#2631380a 1px,#2631380a 2px),linear-gradient(112deg,#eef1f2 0%,#aab3b8 12%,#dce1e3 24%,#879298 43%,#d6dcde 61%,#929da2 79%,#e8ebec 100%);
- border:1px solid #f4f6f7;
- box-shadow:0 22px 55px #000c,inset 0 2px 3px #fff,inset 0 -3px 8px #4d585e;
-}
-.machine:before{border:1px solid #68747a;box-shadow:inset 0 1px 2px #fff9,0 0 0 1px #ffffff38}
-.module,.sequencer{
- background-color:#b9c1c5;
- background-image:repeating-linear-gradient(0deg,#ffffff12 0,#ffffff12 1px,#2531390b 1px,#2531390b 2px),linear-gradient(145deg,#f0f2f3 0%,#c2c9cc 18%,#929da2 48%,#d5dbde 76%,#a4adb1 100%);
- border:1px solid #f5f7f8;
- box-shadow:0 4px 0 #59646a,0 7px 14px #0006,inset 0 1px 1px #fff,inset 0 -2px 5px #68747a;
-}
-.instrument{
- background-color:#c3cace;
- background-image:repeating-linear-gradient(0deg,#ffffff10 0,#ffffff10 1px,#26323808 1px,#26323808 2px),linear-gradient(145deg,#f2f4f5 0%,#c2c9cc 30%,#929da2 65%,#dfe3e5 100%);
- border:1px solid #f7f8f9;
- box-shadow:0 3px 0 #59646a,0 5px 9px #0004,inset 0 1px 1px #fff,inset 0 -2px 4px #667178;
-}
-button{
- background-color:#c4cbd0;
- background-image:linear-gradient(180deg,#ffffff 0%,#e4e8ea 10%,#aeb8bd 48%,#e3e7e9 51%,#89959b 100%);
- border:1px solid #f4f6f7;
- box-shadow:0 3px 0 #59646a,0 4px 6px #0005,inset 0 1px 1px #fff,inset 0 -1px 2px #536067;
-}
-button.active,.primary,.fill-controls .primary{
- background-image:linear-gradient(180deg,#ffd0a6 0%,#ee9a5c 25%,#d66b32 56%,#9b4524 100%);
- box-shadow:0 3px 0 #65331d,0 4px 6px #0004,inset 0 1px 1px #ffe7d4,inset 0 -1px 2px #71371f;
-}
-.knob{
- background-color:#8f999e;
- background-image:radial-gradient(circle at 30% 22%,#fff 0%,#d8dfe2 10%,#aab4b9 28%,#657178 52%,#30393e 76%,#161d21 100%);
- border:2px solid #455158;
- box-shadow:0 4px 6px #0009,inset 0 2px 2px #fff,inset 0 -2px 3px #1a2226;
-}
-.knob:after{inset:4px;border:1px solid #f0f4f5;box-shadow:inset 0 1px 2px #fff5}
-.step{background-image:linear-gradient(180deg,#58646a 0%,#1d2529 48%,#4c585e 100%);border-color:#aab4b8;box-shadow:inset 0 1px 2px #dce2e455,0 2px #4d575c}
-.step.on{background-image:linear-gradient(180deg,#ffc997 0%,#e77e42 48%,#a44925 100%)}
-.instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{background-image:linear-gradient(180deg,#263137,#101719);box-shadow:inset 0 2px 6px #000b,inset 0 1px #647178}
-.display{background-image:linear-gradient(145deg,#0b1113,#253238);border-color:#f0f3f4;box-shadow:inset 0 0 14px #000,0 1px 2px #fff}
-
-
-/* PHOTO-INSPIRED SOFT SILVER HARDWARE — CSS only */
-:root{--ink:#25292c;--muted:#657078;--line:#aeb5b9;--shadow:0 3px 8px #29313722,0 1px 2px #fff9}
-body{background:linear-gradient(145deg,#333a3e,#171c1f 70%,#0d1113);color:#252a2d}
-.machine{background:linear-gradient(145deg,#e6e9ea 0%,#cbd1d4 26%,#b5bdc1 58%,#e0e4e5 100%);border:1px solid #f8f9f9;border-radius:16px;box-shadow:0 18px 45px #0009,inset 0 1px 2px #fff,inset 0 -2px 6px #7d898f;padding:12px}
-.machine:before{inset:5px;border:1px solid #879196;border-radius:11px;box-shadow:inset 0 1px 2px #fff9;opacity:.65}
-header{border-bottom:1px solid #8e999e}
-h1{color:#30383c;text-shadow:0 1px #fff}
-h1 small{color:#69757a}
-.logo{border:2px solid #f5f7f8;background:radial-gradient(circle,#343b3f 0 31%,#aeb7bb 33% 48%,#515c62 50% 56%,#e6eaeb 58% 64%,#8d989d 66%);box-shadow:inset 0 1px 5px #0008,0 2px 4px #0004}
-.module,.sequencer,.instrument{
- color:#252a2d;background:linear-gradient(145deg,#f0f2f3 0%,#dce1e3 38%,#c4cbce 100%);
- border:1px solid #f8f9fa;border-radius:11px;
- box-shadow:0 4px 9px #26323824,0 1px 2px #59656b44,inset 0 1px 1px #fff,inset 0 -1px 2px #9ca6aa;
-}
-.module-title,.seq-head h2,.instrument h3,.track-label{color:#343b3f;text-shadow:0 1px #fff9}
-.module-title small,.note,.status,.fill-note,#fillStatus,footer{color:#667278}
-button{color:#343b3f;background:linear-gradient(180deg,#f9fafb 0%,#e5e9ea 35%,#c6cdd0 75%,#b7c0c4 100%);border:1px solid #929da2;border-radius:8px;box-shadow:0 2px 4px #2632382b,inset 0 1px 1px #fff,inset 0 -1px 1px #8e999e;text-shadow:0 1px #fff;font-weight:600}
-button:active{box-shadow:inset 0 2px 4px #65717855;transform:translateY(1px)}
-button.active,.primary,.fill-controls .primary{color:#fff7f0;background:linear-gradient(180deg,#f3ad78 0%,#dc804a 48%,#bb5d32 100%);border-color:#e9a47a;box-shadow:0 2px 4px #6d3b2544,inset 0 1px 1px #ffdec6;text-shadow:0 1px 2px #71371e}
-.display{background:linear-gradient(145deg,#f6f7f7,#d7dddf);border:1px solid #9aa5aa;border-radius:7px;box-shadow:inset 0 2px 5px #6a747955,0 1px 1px #fff}
-.display strong{color:#303a3e;text-shadow:0 1px #fff}.display span{color:#66747a}
-.knob{border:1px solid #657178;background:radial-gradient(circle at 32% 22%,#fff 0%,#e1e5e6 12%,#b9c1c5 35%,#879298 58%,#515c62 78%,#30393e 100%);box-shadow:0 3px 5px #27323855,inset 0 1px 2px #fff,inset 0 -2px 3px #59646a}
-.knob:before{background:#444e53;box-shadow:0 0 1px #fff}.knob:after{border:1px solid #fff9;opacity:.7}
-.knob-value,.control label{color:#59656a}.tempo-read{color:#343d42;text-shadow:0 1px #fff}
-.pattern-btn.active{background:linear-gradient(#f3ad78,#bb5d32);color:#fff}
-.step{height:34px;background:linear-gradient(180deg,#f5f6f6,#d1d7d9 55%,#bac3c7);border:1px solid #9ca7ac;border-radius:5px;box-shadow:inset 0 1px 2px #fff,0 1px 2px #59656a55}
-.step.on{background:linear-gradient(180deg,#ffc28f,#e78a52 55%,#c66a3c);border-color:#f5b88d;box-shadow:0 1px 5px #d7794c66,inset 0 1px #ffe4d0}
-.step.on:after{background:#fff;opacity:.3}.step.playhead{outline:2px solid #68757b;outline-offset:1px}
-.step.roll.on{background:linear-gradient(#e9edef,#aeb8bc);border-color:#fff}
-.instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{background:linear-gradient(#f7f8f8,#cbd2d5);color:#293237;border:1px solid #98a3a8;border-radius:6px;box-shadow:inset 0 1px 3px #59656a33}
-.song-line,.song-loop-bar{background:linear-gradient(#e5e9ea,#c3cbce);border:1px solid #a1abb0;border-radius:8px;box-shadow:inset 0 1px 3px #6c777c33;color:#293237}
-.song-item{background:linear-gradient(#f4f6f6,#cbd2d5);border:1px solid #9da8ad;color:#30383c}.song-pattern{background:linear-gradient(#ed9c68,#c46539);color:white}.song-repeat{color:#4d595e}
-.producer{background:linear-gradient(#e9edef,#b9c2c6);border:1px solid #a1abb0;color:#30383c;box-shadow:inset 0 1px #fff,0 1px 2px #59656a33}
-.producer.active{background:linear-gradient(#f3ad78,#bb5d32);border-color:#efb18a;color:white}
-.ms{background:linear-gradient(#e8ecee,#b9c2c6);border-color:#9ba6ab;color:#394348}.ms.on.m{background:#b94f3d;color:#fff}.ms.on.s{background:#e8a16c;color:#292f32}
-input[type=range]{accent-color:#c66a3c}
-#soundLab,#scratchDeck{background:linear-gradient(145deg,#e9edef,#c0c9cd 60%,#e0e5e7);color:#283136;border-left:1px solid #fff}
-#soundLab .lab-head,#scratchDeck .lab-head{border-color:#9da8ad}#soundLab h2,#scratchDeck h2,#soundLab .lab-section h3,#scratchDeck .scratch-section h3{color:#354147}
-#soundLab .lab-section,#scratchDeck .scratch-section{background:linear-gradient(145deg,#f3f5f5,#cbd3d6);border:1px solid #f9fafa;border-radius:9px;box-shadow:0 3px 8px #29323822,inset 0 1px #fff;color:#30393e}
-#soundLab .lab-track strong,#soundLab label.lab-control,#scratchDeck .scratch-control{color:#465258}
-#soundLab output,#scratchDeck output,#scratchStatus{color:#a6532d}
-#scratchFader{background:linear-gradient(145deg,#f4f6f6,#b7c1c5);border:1px solid #879399;border-radius:9px;color:#303a3f;box-shadow:inset 0 1px 2px #fff,0 3px 6px #29323833}
-#scratchFader small{color:#59656b}
 #scratchPlate{border-color:#9da8ad}
-.fill-lab{border-color:#9ca7ac}
-@media(max-width:560px){.machine{border-radius:12px;padding:8px}.module,.sequencer,.instrument{border-radius:9px}}
+.fill-lab{border-color:#66737a}
+@media(max-width:560px){
+ .machine{
+  background-image:
+   repeating-linear-gradient(0deg,rgba(255,255,255,.12) 0,rgba(255,255,255,.12) 1px,rgba(25,34,39,.09) 2px,rgba(25,34,39,.09) 3px),
+   linear-gradient(112deg,#e5eaec 0%,#a4afb4 18%,#d2d9dc 38%,#7f8b91 62%,#cbd2d5 100%);
+  border-radius:12px;padding:8px;
+ }
+ .module,.sequencer,.instrument{border-radius:7px}
+}
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
