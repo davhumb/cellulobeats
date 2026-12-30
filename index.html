@@ -1617,4 +1617,96 @@ master();chans();const c=document.getElementById('labChannels');if(c)new Mutatio
 try{names.forEach(n=>{state.channels[n].delay=0;});state.fx.delay=0;state.fx.feedback=0;if(state.audio){names.forEach(n=>updateChannelFx(n));updateMasterFx();}}catch(e){}
 })();
 </script>
+
+<style>
+/* SENSOR-DRIVEN STUDIO LIGHT */
+.machine{
+ --tilt-x:0px;--tilt-y:0px;
+ background-image:
+  radial-gradient(ellipse 42% 34% at calc(50% + var(--tilt-x)) calc(4% + var(--tilt-y)),rgba(255,255,255,.26),transparent 72%),
+  radial-gradient(ellipse 38% 30% at calc(50% + var(--tilt-x)) calc(5% + var(--tilt-y)),rgba(210,232,245,.13),transparent 75%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.19) 0px,rgba(255,255,255,.19) .55px,rgba(15,24,29,.19) 1px,rgba(15,24,29,.19) 1.45px,transparent 1.8px,transparent 3px),
+  repeating-linear-gradient(0deg,transparent 0px,rgba(255,255,255,.13) 1px,transparent 2px,transparent 8px),
+  repeating-linear-gradient(90deg,rgba(20,29,34,.055) 0px,rgba(20,29,34,.055) 1px,transparent 1px,transparent 5px),
+  linear-gradient(118deg,#e4eaed 0%,#87949a 13%,#cbd3d6 25%,#66747b 43%,#dce2e5 56%,#75838a 73%,#c2cbd0 88%,#66747a 100%) !important;
+ transition:background-position .18s ease;
+}
+.module,.instrument{
+ background-image:
+  radial-gradient(ellipse 55% 40% at calc(50% + var(--tilt-x)) calc(0% + var(--tilt-y)),rgba(255,255,255,.23),transparent 72%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0px,rgba(255,255,255,.16) .6px,rgba(20,29,34,.16) 1.2px,rgba(20,29,34,.16) 1.8px,transparent 2.4px,transparent 4px),
+  linear-gradient(145deg,#dce3e6 0%,#9ba8ae 17%,#68767d 48%,#b8c2c7 73%,#68767d 100%) !important;
+ transition:filter .2s ease;
+}
+.machine button,.machine .step,.machine .knob,.machine .producer{
+ --shine-x:var(--tilt-x);--shine-y:var(--tilt-y);
+}
+#motionLightPanel{display:inline-flex;align-items:center;gap:4px;margin-right:5px}
+#motionLightPanel summary{
+ list-style:none;cursor:pointer;padding:7px 9px;border:1px solid #6f7c82;border-radius:4px;
+ color:#dce4e7;background:linear-gradient(#536169,#202a2f);
+ box-shadow:inset 0 1px 2px #fff8,0 2px 0 #11191d;
+ font:700 9px "Barlow Condensed",sans-serif;letter-spacing:1px;
+}
+#motionLightPanel summary::-webkit-details-marker{display:none}
+#motionLightPanel[open] .motion-light-controls{
+ position:absolute;z-index:100;right:10px;top:calc(100% + 6px);width:190px;padding:10px;
+ background:linear-gradient(145deg,#aeb9be,#59666d);border:1px solid #edf2f4;border-radius:5px;
+ box-shadow:0 8px 18px #000b,inset 0 1px 2px #fff;
+ color:#172126;font:10px Arial,sans-serif;
+}
+#motionLightPanel .motion-light-controls button{font-size:9px;padding:6px 8px}
+#motionLightPanel input{width:100%;accent-color:#b22b25}
+#motionLightStatus{display:block;margin-top:6px;color:#8e1717;font-size:9px}
+</style>
+<script>
+(()=> {
+ const machine=document.querySelector('.machine');
+ const header=document.querySelector('.header-right');
+ if(!machine||!header||document.getElementById('motionLightPanel'))return;
+ const panel=document.createElement('details');
+ panel.id='motionLightPanel';
+ panel.innerHTML='<summary title="Reflets métalliques pilotés par les mouvements du téléphone">LUMIÈRE ✧</summary><div class="motion-light-controls"><button type="button" id="motionLightToggle">ACTIVER LES CAPTEURS</button> <button type="button" id="motionLightCal">RECALIBRER</button><label style="display:block;margin-top:8px">SENSIBILITÉ <input id="motionLightSensitivity" type="range" min="25" max="180" value="100"></label><small id="motionLightStatus">Effet lumineux statique</small></div>';
+ header.insertBefore(panel,header.firstChild);
+ const toggle=panel.querySelector('#motionLightToggle');
+ const calibrate=panel.querySelector('#motionLightCal');
+ const sensitivity=panel.querySelector('#motionLightSensitivity');
+ const status=panel.querySelector('#motionLightStatus');
+ let active=false,baseBeta=null,baseGamma=null,beta=0,gamma=0,raf=0,latest=null;
+ const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+ function paint(){
+  raf=0;if(!latest||!active)return;
+  const scale=Number(sensitivity.value)/100;
+  const x=clamp((latest.gamma-baseGamma)*scale,-1,1)*75;
+  const y=clamp((latest.beta-baseBeta)*scale,-1,1)*48;
+  machine.style.setProperty('--tilt-x',x.toFixed(1)+'px');
+  machine.style.setProperty('--tilt-y',y.toFixed(1)+'px');
+ }
+ function onOrientation(e){
+  if(e.gamma===null||e.beta===null)return;
+  gamma=gamma*.78+e.gamma*.22;beta=beta*.78+e.beta*.22;
+  latest={gamma,beta};if(baseGamma===null){baseGamma=gamma;baseBeta=beta;}
+  if(!raf)raf=requestAnimationFrame(paint);
+ }
+ function reset(){baseGamma=gamma;baseBeta=beta;status.textContent='Position neutre recalibrée';}
+ async function enable(){
+  if(!('DeviceOrientationEvent'in window)){status.textContent='Capteurs non disponibles';return;}
+  try{
+   if(typeof DeviceOrientationEvent.requestPermission==='function'){
+    const permission=await DeviceOrientationEvent.requestPermission();
+    if(permission!=='granted'){status.textContent='Autorisation refusée';return;}
+   }
+   window.addEventListener('deviceorientation',onOrientation,{passive:true});
+   active=true;toggle.textContent='DÉSACTIVER';status.textContent='Inclinez doucement le téléphone';
+  }catch(err){status.textContent='Capteurs indisponibles dans ce navigateur';}
+ }
+ toggle.addEventListener('click',()=>{
+  if(active){window.removeEventListener('deviceorientation',onOrientation);active=false;toggle.textContent='ACTIVER LES CAPTEURS';status.textContent='Effet lumineux statique';machine.style.setProperty('--tilt-x','0px');machine.style.setProperty('--tilt-y','0px');}
+  else enable();
+ });
+ calibrate.addEventListener('click',()=>{if(active)reset();else status.textContent='Activez les capteurs avant le calibrage';});
+ sensitivity.addEventListener('input',()=>{if(active&&latest&&!raf)raf=requestAnimationFrame(paint);});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&active){/* retain permission; browser pauses sensor delivery */}});
+})();
+</script>
 </body></html>
