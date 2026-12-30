@@ -1009,6 +1009,49 @@ input[type=range]{accent-color:#d66b32}
 .fill-controls .primary{background:linear-gradient(#f4a66c,#d66b32 45%,#98431f);color:#fff;border-color:#f6c39d}
 .custom-breaks select{color:#e0e7e9}
 @media(max-width:560px){.machine{background:linear-gradient(145deg,#cbd1d4,#7d888e 52%,#b8c0c4)}}
+
+
+/* REFINED ALUMINIUM — brighter, finer brushed-metal material */
+.machine{
+ background-color:#aeb6ba;
+ background-image:repeating-linear-gradient(0deg,#ffffff0a 0,#ffffff0a 1px,#2631380a 1px,#2631380a 2px),linear-gradient(112deg,#eef1f2 0%,#aab3b8 12%,#dce1e3 24%,#879298 43%,#d6dcde 61%,#929da2 79%,#e8ebec 100%);
+ border:1px solid #f4f6f7;
+ box-shadow:0 22px 55px #000c,inset 0 2px 3px #fff,inset 0 -3px 8px #4d585e;
+}
+.machine:before{border:1px solid #68747a;box-shadow:inset 0 1px 2px #fff9,0 0 0 1px #ffffff38}
+.module,.sequencer{
+ background-color:#b9c1c5;
+ background-image:repeating-linear-gradient(0deg,#ffffff12 0,#ffffff12 1px,#2531390b 1px,#2531390b 2px),linear-gradient(145deg,#f0f2f3 0%,#c2c9cc 18%,#929da2 48%,#d5dbde 76%,#a4adb1 100%);
+ border:1px solid #f5f7f8;
+ box-shadow:0 4px 0 #59646a,0 7px 14px #0006,inset 0 1px 1px #fff,inset 0 -2px 5px #68747a;
+}
+.instrument{
+ background-color:#c3cace;
+ background-image:repeating-linear-gradient(0deg,#ffffff10 0,#ffffff10 1px,#26323808 1px,#26323808 2px),linear-gradient(145deg,#f2f4f5 0%,#c2c9cc 30%,#929da2 65%,#dfe3e5 100%);
+ border:1px solid #f7f8f9;
+ box-shadow:0 3px 0 #59646a,0 5px 9px #0004,inset 0 1px 1px #fff,inset 0 -2px 4px #667178;
+}
+button{
+ background-color:#c4cbd0;
+ background-image:linear-gradient(180deg,#ffffff 0%,#e4e8ea 10%,#aeb8bd 48%,#e3e7e9 51%,#89959b 100%);
+ border:1px solid #f4f6f7;
+ box-shadow:0 3px 0 #59646a,0 4px 6px #0005,inset 0 1px 1px #fff,inset 0 -1px 2px #536067;
+}
+button.active,.primary,.fill-controls .primary{
+ background-image:linear-gradient(180deg,#ffd0a6 0%,#ee9a5c 25%,#d66b32 56%,#9b4524 100%);
+ box-shadow:0 3px 0 #65331d,0 4px 6px #0004,inset 0 1px 1px #ffe7d4,inset 0 -1px 2px #71371f;
+}
+.knob{
+ background-color:#8f999e;
+ background-image:radial-gradient(circle at 30% 22%,#fff 0%,#d8dfe2 10%,#aab4b9 28%,#657178 52%,#30393e 76%,#161d21 100%);
+ border:2px solid #455158;
+ box-shadow:0 4px 6px #0009,inset 0 2px 2px #fff,inset 0 -2px 3px #1a2226;
+}
+.knob:after{inset:4px;border:1px solid #f0f4f5;box-shadow:inset 0 1px 2px #fff5}
+.step{background-image:linear-gradient(180deg,#58646a 0%,#1d2529 48%,#4c585e 100%);border-color:#aab4b8;box-shadow:inset 0 1px 2px #dce2e455,0 2px #4d575c}
+.step.on{background-image:linear-gradient(180deg,#ffc997 0%,#e77e42 48%,#a44925 100%)}
+.instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{background-image:linear-gradient(180deg,#263137,#101719);box-shadow:inset 0 2px 6px #000b,inset 0 1px #647178}
+.display{background-image:linear-gradient(145deg,#0b1113,#253238);border-color:#f0f3f4;box-shadow:inset 0 0 14px #000,0 1px 2px #fff}
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
