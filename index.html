@@ -1425,6 +1425,65 @@ select:disabled {
   select { font-size: 10px !important; letter-spacing: .7px !important; }
 }
 
+
+/* TACTILE STEEL — heavier grain, raised hardware and recessed bays */
+.machine{
+ background-color:#87949a !important;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.19) 0px,rgba(255,255,255,.19) .55px,rgba(15,24,29,.19) 1px,rgba(15,24,29,.19) 1.45px,transparent 1.8px,transparent 3px),
+  repeating-linear-gradient(0deg,transparent 0px,rgba(255,255,255,.13) 1px,transparent 2px,transparent 8px),
+  repeating-linear-gradient(90deg,rgba(20,29,34,.055) 0px,rgba(20,29,34,.055) 1px,transparent 1px,transparent 5px),
+  radial-gradient(ellipse at 18% 8%,rgba(255,255,255,.48),transparent 30%),
+  radial-gradient(ellipse at 82% 88%,rgba(12,20,25,.38),transparent 42%),
+  linear-gradient(118deg,#e4eaed 0%,#87949a 13%,#cbd3d6 25%,#66747b 43%,#dce2e5 56%,#75838a 73%,#c2cbd0 88%,#66747a 100%) !important;
+ border:2px solid #e8eef0 !important;
+ box-shadow:0 24px 32px rgba(0,0,0,.62),0 5px 0 #46535a,inset 0 2px 3px #fff,inset 0 -5px 12px rgba(15,23,28,.72) !important;
+}
+.machine:before{
+ content:"";position:absolute;inset:5px;pointer-events:none;border-radius:9px;
+ background:repeating-linear-gradient(0deg,rgba(255,255,255,.08) 0 1px,transparent 1px 4px);
+ opacity:.55;mix-blend-mode:soft-light;z-index:0;
+}
+.machine > *{position:relative;z-index:1}
+.module,.instrument{
+ background-color:#89969c !important;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.16) 0px,rgba(255,255,255,.16) .6px,rgba(20,29,34,.16) 1.2px,rgba(20,29,34,.16) 1.8px,transparent 2.4px,transparent 4px),
+  radial-gradient(ellipse at 22% 0%,rgba(255,255,255,.35),transparent 40%),
+  linear-gradient(145deg,#dce3e6 0%,#9ba8ae 17%,#68767d 48%,#b8c2c7 73%,#68767d 100%) !important;
+ border:1px solid #eef2f3 !important;
+ box-shadow:0 5px 0 #48555c,0 8px 13px rgba(0,0,0,.48),inset 0 1px 2px #fff,inset 0 -3px 7px rgba(12,19,23,.68) !important;
+}
+.module-title{
+ text-shadow:0 1px 0 #fff,0 -1px 1px rgba(20,29,34,.45) !important;
+}
+.sequencer,.track-grid,.pattern-area,.display{
+ background-color:#10171b !important;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px),
+  linear-gradient(145deg,#080d10,#263238 48%,#0a1013) !important;
+ border:1px solid #d5dfe2 !important;
+ box-shadow:inset 0 5px 12px rgba(0,0,0,.95),inset 0 1px 2px rgba(255,255,255,.25),0 2px 0 #4a565c,0 4px 8px rgba(0,0,0,.55) !important;
+}
+.step,.ms,.producer,button{
+ border-top-color:#f5f8f9 !important;
+ box-shadow:0 3px 0 #3b474d,0 5px 7px rgba(0,0,0,.45),inset 0 1px 2px rgba(255,255,255,.9),inset 0 -3px 5px rgba(20,29,34,.55) !important;
+}
+.step:active,button:active,.producer:active,.ms:active{
+ transform:translateY(2px);
+ box-shadow:0 1px 0 #3b474d,inset 0 3px 5px rgba(0,0,0,.65) !important;
+}
+.knob{
+ box-shadow:0 6px 9px rgba(0,0,0,.7),0 2px 0 #263238,inset 0 2px 3px #fff,inset 0 -4px 6px #10171b !important;
+}
+select{
+ box-shadow:inset 0 5px 9px rgba(0,0,0,.95),inset 0 1px 2px rgba(255,255,255,.2),0 2px 0 rgba(255,255,255,.4) !important;
+}
+.display{
+ border-radius:4px;
+ box-shadow:inset 0 7px 14px #000,inset 0 1px 2px #ffffff38,0 2px 0 #65747b,0 4px 8px #0008 !important;
+}
+
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
