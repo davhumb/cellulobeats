@@ -1051,21 +1051,21 @@ loadManifest();
 #sfStrip{display:grid;grid-template-columns:repeat(16,1fr);gap:2px}#sfStrip i{margin-top:0;font:700 10px 'DM Mono';text-align:center;padding:7px 0;background:#1f1c15;color:#a07d36;border-radius:2px;font-style:normal}#sfStrip i.h{background:#cba863;color:#062}
 
 /* ===== refonte : simple + laiton ===== */
-body{background:radial-gradient(circle at 50% -10%,#4a3820,#16110a 65%)!important}
-.machine{background:linear-gradient(145deg,#3d3020,#211a10 42%,#2e2515)!important;border:2px solid #b08d42!important;box-shadow:0 18px 50px #000b,inset 0 1px #f0d28a,inset 0 0 0 4px #17110a,inset 0 0 0 5px #7a5e26!important}
-.module,.sequencer,.instrument,details.module{background:linear-gradient(135deg,rgba(255,226,150,.08),rgba(255,226,150,0) 48%),repeating-linear-gradient(90deg,rgba(255,236,190,.035) 0 1px,transparent 1px 4px),linear-gradient(135deg,#352a19,#1d160d)!important;border:1px solid #96742f!important;box-shadow:0 4px 0 #0f0b06,inset 0 1px rgba(255,230,160,.25)!important}
-.module-title,.seq-head h2,.module-title small{color:#ecca7e!important;text-shadow:0 1px 0 #000}
-.note,label,.knob-value{color:#c4a566!important}
+body{background:radial-gradient(circle at 50% -10%,#4a3820,#16110a 65%)}
+.machine{background:linear-gradient(145deg,#3d3020,#211a10 42%,#2e2515);border:2px solid #b08d42;box-shadow:0 18px 50px #000b,inset 0 1px #f0d28a,inset 0 0 0 4px #17110a,inset 0 0 0 5px #7a5e26}
+.module,.sequencer,.instrument,details.module{background:linear-gradient(135deg,rgba(255,226,150,.08),rgba(255,226,150,0) 48%),repeating-linear-gradient(90deg,rgba(255,236,190,.035) 0 1px,transparent 1px 4px),linear-gradient(135deg,#352a19,#1d160d);border:1px solid #96742f;box-shadow:0 4px 0 #0f0b06,inset 0 1px rgba(255,230,160,.25)}
+.module-title,.seq-head h2,.module-title small{color:#ecca7e;text-shadow:0 1px 0 #000}
+.note,label,.knob-value{color:#c4a566}
 button,summary{cursor:pointer}
-button{background:linear-gradient(#e5c677,#b0883a 55%,#8f6d2d)!important;color:#2a1c07!important;border:1px solid #f3d995!important;box-shadow:0 3px 0 #4a3813,inset 0 1px #fff3c8!important;font-weight:800!important;letter-spacing:.5px}
+button{background:linear-gradient(#e5c677,#b0883a 55%,#8f6d2d);color:#2a1c07;border:1px solid #f3d995;box-shadow:0 3px 0 #4a3813,inset 0 1px #fff3c8;font-weight:800;letter-spacing:.5px}
 button:disabled{opacity:.4}
-button.primary,#playBtn,.pattern-btn.active{background:linear-gradient(#ff9a52,#e0601f 60%,#b64612)!important;color:#fff4e6!important;border-color:#ffc08a!important;box-shadow:0 3px 0 #5e220a,inset 0 1px #ffd4ae!important}
-#recBtn.rec{background:#c8352a!important;color:#fff!important}
-select,input[type=url],input[type=text]{background:#17110a!important;color:#f0d9a8!important;border:1px solid #96742f!important;border-radius:4px;padding:9px;font-size:13px}
-.knob{width:46px!important;height:46px!important;background:radial-gradient(circle at 35% 28%,#f6e0a2,#c19a47 42%,#6a4f1b 76%,#2b1e09)!important;border:2px solid #20160a!important;box-shadow:0 3px 5px #000,inset 0 1px #fff3c8!important}
-.knob:before{left:calc(50% - 1.5px)!important;top:4px!important;height:12px!important;transform-origin:50% 19px!important;background:#2b1e09!important;box-shadow:none!important}
-.display{background:#120d07!important;border:2px solid #96742f!important;color:#ffb066}
-header{flex-wrap:wrap;border-bottom:1px solid #7a5e26!important}
+button.primary,#playBtn,.pattern-btn.active{background:linear-gradient(#ff9a52,#e0601f 60%,#b64612);color:#fff4e6;border-color:#ffc08a;box-shadow:0 3px 0 #5e220a,inset 0 1px #ffd4ae}
+#recBtn.rec{background:#c8352a;color:#fff}
+select,input[type=url],input[type=text]{background:#17110a;color:#f0d9a8;border:1px solid #96742f;border-radius:4px;padding:9px;font-size:13px}
+.knob{width:46px;height:46px;background:radial-gradient(circle at 35% 28%,#f6e0a2,#c19a47 42%,#6a4f1b 76%,#2b1e09);border:2px solid #20160a;box-shadow:0 3px 5px #000,inset 0 1px #fff3c8}
+.knob:before{left:calc(50% - 1.5px);top:4px;height:12px;transform-origin:50% 19px;background:#2b1e09;box-shadow:none}
+.display{background:#120d07;border:2px solid #96742f;color:#ffb066}
+header{flex-wrap:wrap;border-bottom:1px solid #7a5e26}
 .header-right{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;justify-content:space-between}
 details.menu{position:relative}details.menu>summary{list-style:none;padding:8px 14px;border-radius:4px;background:linear-gradient(#e5c677,#a98234);color:#2a1c07;font-weight:900;border:1px solid #f3d995}
 details.menu>div{position:absolute;right:0;z-index:20;display:grid;gap:6px;padding:8px;margin-top:6px;background:#1d160d;border:1px solid #96742f;border-radius:6px;min-width:150px}
@@ -1073,13 +1073,13 @@ details.adv>summary,details.lab-adv>summary,details.library>summary{color:#d7b66
 details.lab-adv{border-top:1px solid #7a5e26;margin-top:8px;padding-top:4px}
 #jamStatus,#producerNote:empty{display:none}
 .module-launchers{display:flex;gap:8px;margin:10px 0}.module-launchers button{flex:1}
-.instrument-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+.instrument-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .instrument .knobs{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 4px}
-@media(max-width:899px){.top-controls,.bottom-grid{grid-template-columns:1fr!important}}
-.step{background:#241b0f!important;border-color:#6f5424!important}
-.step.on{background:linear-gradient(#ffa85c,#e0601f)!important;border-color:#ffd4ae!important}
-#soundLab,#sfLab{background:linear-gradient(155deg,#3a2d19,#1d160d 60%,#130e08)!important;border-left:3px solid #b08d42!important;color:#f0d9a8}
-#sfLab button.on{background:#e0601f!important;color:#fff!important}
+@media(max-width:899px){.top-controls,.bottom-grid{grid-template-columns:1fr}}
+.step{background:#241b0f;border-color:#6f5424}
+.step.on{background:linear-gradient(#ffa85c,#e0601f);border-color:#ffd4ae}
+#soundLab,#sfLab{background:linear-gradient(155deg,#3a2d19,#1d160d 60%,#130e08);border-left:3px solid #b08d42;color:#f0d9a8}
+#sfLab button.on{background:#e0601f;color:#fff}
 
 
 /* CELLULOID METAL FINISH — visual skin only */
