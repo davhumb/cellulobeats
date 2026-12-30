@@ -1315,6 +1315,74 @@ button:focus-visible{outline:2px solid #f4c18f;outline-offset:2px}
 .live-pad-face[data-live-pad="PERCU"]{background-image:repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 7px),linear-gradient(145deg,#e9d39a,#9b8048 55%,#4b3b22)}
 .live-pad-face[data-live-pad="SNARE"]{background-image:repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 7px),linear-gradient(145deg,#d2b5ff,#7957a5 55%,#33234d)}
 
+
+/* ULTRA REAL METAL — anisotropic grain, machined edges and specular reflections */
+button,.step,.producer,.ms,.live-pad-face{
+ background-blend-mode:overlay,soft-light,normal;
+}
+button{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.24) 0,rgba(255,255,255,.24) .5px,rgba(20,30,35,.18) 1px,rgba(20,30,35,.18) 1.5px,transparent 2px,transparent 3px),
+  repeating-linear-gradient(91deg,rgba(255,255,255,.07) 0,rgba(255,255,255,.07) 1px,transparent 1px,transparent 5px),
+  radial-gradient(ellipse at 24% 0%,#fff9 0%,#fff2 18%,transparent 42%),
+  linear-gradient(180deg,#f8fbfc 0%,#c6d0d4 10%,#829097 29%,#e5eaec 46%,#89969c 58%,#dce2e5 78%,#68777e 100%);
+ border:1px solid #f5f8f9;
+ outline:1px solid #536168;
+ outline-offset:-3px;
+ box-shadow:0 3px 0 #344148,0 5px 9px #0009,inset 0 1px 2px #fff,inset 0 -2px 4px #263238,inset 1px 0 2px #fff7,inset -1px 0 2px #26323899;
+}
+button.active,button.primary,.primary,.fill-controls .primary{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.25) 0,rgba(255,255,255,.25) .5px,rgba(55,20,8,.18) 1px,rgba(55,20,8,.18) 1.5px,transparent 2px,transparent 3px),
+  repeating-linear-gradient(91deg,rgba(255,255,255,.08) 0,rgba(255,255,255,.08) 1px,transparent 1px,transparent 5px),
+  radial-gradient(ellipse at 24% 0%,#fff9 0%,#fff2 18%,transparent 42%),
+  linear-gradient(180deg,#ffe1c5 0%,#f3a16a 12%,#bd552e 34%,#f18e55 49%,#b14b27 72%,#77321e 100%);
+ border-color:#ffe0c5;
+ outline-color:#6e351f;
+ box-shadow:0 3px 0 #542719,0 5px 9px #0008,inset 0 1px 2px #fff,inset 0 -2px 4px #552516,inset 1px 0 2px #fff7,inset -1px 0 2px #55251699;
+}
+.step{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.17) 0,rgba(255,255,255,.17) .5px,rgba(0,0,0,.2) 1px,rgba(0,0,0,.2) 1.5px,transparent 2px,transparent 3px),
+  radial-gradient(ellipse at 30% 0%,#fff5,transparent 45%),
+  linear-gradient(180deg,#9aa6ab 0%,#36434a 30%,#1b2429 52%,#89969c 100%);
+ border-color:#c8d0d3;
+ box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 3px #10171b,0 2px 0 #354148;
+}
+.step.on{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.25) 0,rgba(255,255,255,.25) .5px,rgba(55,20,8,.16) 1px,rgba(55,20,8,.16) 1.5px,transparent 2px,transparent 3px),
+  radial-gradient(ellipse at 30% 0%,#fff8,transparent 45%),
+  linear-gradient(180deg,#ffe1c4 0%,#e98249 40%,#8f3c21 100%);
+}
+.knob{
+ background:
+  radial-gradient(ellipse at 34% 17%,#fff 0%,#e6edef 5%,#aebbc0 17%,#65747b 42%,#303b41 72%,#11191d 100%);
+ border:2px solid #e4eaec;
+ box-shadow:0 4px 7px #000b,inset 0 2px 3px #fff,inset 0 -3px 5px #10171b,0 0 0 1px #36434a;
+}
+.knob:after{
+ inset:4px;
+ border:1px solid #f4f7f8;
+ box-shadow:inset 0 1px 2px #fff8,0 1px 2px #1119;
+}
+.knob:before{
+ background:linear-gradient(90deg,#8b3c1f,#fff0c9 45%,#a34a24);
+ box-shadow:0 0 3px #fff8,0 1px 2px #000;
+}
+.producer,.ms{
+ box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 3px #10171b,0 2px 0 #344148,0 3px 5px #0007;
+}
+.live-pad-face{
+ border-width:3px;
+ box-shadow:inset 0 2px 3px #fff9,inset 0 -6px 10px #10171b,0 6px 0 #11191d,0 10px 18px #000a;
+}
+.live-pad-face:after{
+ inset:6px;
+ border:1px solid #ffffff55;
+ box-shadow:inset 0 1px 2px #fff3,0 1px 2px #0005;
+}
+
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
