@@ -1248,6 +1248,73 @@ input[type=range]{accent-color:#d66b32}
  }
  .module,.sequencer,.instrument{border-radius:7px}
 }
+
+/* DEEP MACHINED METAL — tactile grain on every control */
+button, .step, .ms, .producer, .live-pad-face, #scratchFader{
+ position:relative;
+ isolation:isolate;
+ background-blend-mode:normal;
+}
+button{
+ background-color:#9ca8ae;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.19) 0,rgba(255,255,255,.19) 1px,rgba(25,34,39,.12) 2px,rgba(25,34,39,.12) 3px,transparent 4px,transparent 6px),
+  repeating-linear-gradient(92deg,rgba(255,255,255,.055) 0,rgba(255,255,255,.055) 1px,transparent 1px,transparent 4px),
+  linear-gradient(180deg,#f5f7f8 0%,#c6d0d4 12%,#87969d 32%,#dce3e6 49%,#89979e 68%,#d3dadd 86%,#68777e 100%);
+ border:1px solid #eef3f5;
+ box-shadow:0 3px 0 #46535a,0 5px 8px #0008,inset 0 1px 2px #fff,inset 0 -2px 3px #344149;
+ text-shadow:0 1px 1px #fff9;
+}
+button.active,button.primary,.primary,.fill-controls .primary,
+button#recBtn.rec{
+ background-color:#c66a38;
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.2) 1px,rgba(55,20,8,.13) 2px,rgba(55,20,8,.13) 3px,transparent 4px,transparent 6px),
+  repeating-linear-gradient(92deg,rgba(255,255,255,.06) 0,rgba(255,255,255,.06) 1px,transparent 1px,transparent 4px),
+  linear-gradient(180deg,#ffd4ae 0%,#f29a61 17%,#c85b2e 48%,#ed8950 55%,#8d3c22 100%);
+ border-color:#ffd1ae;
+ box-shadow:0 3px 0 #62301d,0 5px 8px #0007,inset 0 1px 2px #fff,inset 0 -2px 3px #632b18;
+}
+button:focus-visible{outline:2px solid #f4c18f;outline-offset:2px}
+.step{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.13) 0,rgba(255,255,255,.13) 1px,rgba(0,0,0,.13) 2px,rgba(0,0,0,.13) 3px,transparent 4px,transparent 6px),
+  linear-gradient(180deg,#77858b 0%,#263238 44%,#aab5ba 52%,#3e4a50 100%);
+}
+.step.on{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.22) 0,rgba(255,255,255,.22) 1px,rgba(60,20,5,.12) 2px,rgba(60,20,5,.12) 3px,transparent 4px,transparent 6px),
+  linear-gradient(180deg,#ffd7b1 0%,#f19a60 43%,#a84927 100%);
+}
+.producer{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.14) 0,rgba(255,255,255,.14) 1px,rgba(0,0,0,.12) 2px,rgba(0,0,0,.12) 3px,transparent 4px,transparent 6px),
+  linear-gradient(180deg,#829096,#273238 48%,#69777d);
+}
+.producer.active{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.2) 0,rgba(255,255,255,.2) 1px,rgba(50,15,0,.12) 2px,rgba(50,15,0,.12) 3px,transparent 4px,transparent 6px),
+  linear-gradient(180deg,#ffd2a8,#dc824b 48%,#82391f);
+}
+.ms{
+ background-image:
+  repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 6px),
+  linear-gradient(180deg,#9aa6ab,#273238 55%,#66747a);
+ box-shadow:0 2px 0 #303a40,inset 0 1px #fff9,inset 0 -1px 2px #0009;
+}
+.ms.on.m{background-image:repeating-linear-gradient(0deg,#ffffff2b 0,#ffffff2b 1px,#0002 2px,#0002 3px,transparent 4px,transparent 6px),linear-gradient(180deg,#f5a397,#bd5146 52%,#702a27)}
+.ms.on.s{background-image:repeating-linear-gradient(0deg,#ffffff33 0,#ffffff33 1px,#0002 2px,#0002 3px,transparent 4px,transparent 6px),linear-gradient(180deg,#ffe0a6,#d88a3d 52%,#805020)}
+.live-pad-face{
+ background-image:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.15) 0,rgba(255,255,255,.15) 1px,rgba(0,0,0,.13) 2px,rgba(0,0,0,.13) 3px,transparent 4px,transparent 7px),
+  linear-gradient(145deg,#8e9ba1,#435158 55%,#1d282d);
+ box-shadow:inset 0 2px 3px #fff9,inset 0 -5px 9px #111a20,0 6px 0 #11191d,0 10px 18px #0009;
+}
+.live-pad-face[data-live-pad="HATS"]{background-image:repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 7px),linear-gradient(145deg,#f2d89c,#9b783d 55%,#4a3920)}
+.live-pad-face[data-live-pad="KICK"]{background-image:repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 7px),linear-gradient(145deg,#ffb18e,#b6533c 55%,#54251f)}
+.live-pad-face[data-live-pad="PERCU"]{background-image:repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 7px),linear-gradient(145deg,#e9d39a,#9b8048 55%,#4b3b22)}
+.live-pad-face[data-live-pad="SNARE"]{background-image:repeating-linear-gradient(0deg,#ffffff22 0,#ffffff22 1px,#0002 2px,#0002 3px,transparent 4px,transparent 7px),linear-gradient(145deg,#d2b5ff,#7957a5 55%,#33234d)}
+
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
