@@ -359,6 +359,49 @@ input[type=range]{accent-color:#d66b32}
 #scratchDeck output,#scratchStatus{color:#a94b28}
 @media(max-width:850px){.machine{padding:9px}}
 
+
+/* REAL BRUSHED METAL — material texture, visual only */
+.machine{
+ background-color:#aeb7bb;
+ background-image:
+  linear-gradient(105deg,transparent 0%,#ffffff66 12%,transparent 23%,#26323822 48%,#ffffff55 68%,transparent 82%),
+  repeating-linear-gradient( odeg,#ffffff16 0px,#ffffff16 1px,#35404718 2px,#35404718 3px),
+  linear-gradient(145deg,#eef1f2 0%,#aab4b9 17%,#dce1e3 31%,#7d898f 49%,#d7dcde 68%,#929da2 84%,#e9edef 100%);
+ background-blend-mode:screen,overlay,normal;
+}
+.module,.sequencer,.instrument{
+ background-color:#c1c8cb;
+ background-image:
+  linear-gradient(100deg,transparent 0%,#ffffff55 18%,transparent 34%,#39454b20 57%,#ffffff42 76%,transparent 100%),
+  repeating-linear-gradient(0deg,#ffffff25 0px,#ffffff25 1px,#52606722 2px,#52606722 3px),
+  linear-gradient(145deg,#f5f7f7 0%,#d7dddf 22%,#a7b1b6 49%,#e3e7e8 72%,#9da8ad 100%);
+ background-blend-mode:screen,overlay,normal;
+ position:relative;
+}
+.machine:after,.module:after,.sequencer:after,.instrument:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.32'/%3E%3C/svg%3E");
+ opacity:.13;mix-blend-mode:multiply;
+}
+.machine:after{inset:2px;border-radius:13px;opacity:.19;mix-blend-mode:soft-light}
+.module,.sequencer,.instrument{isolation:isolate}
+button{
+ background-image:
+  linear-gradient(100deg,transparent 0%,#ffffff88 22%,transparent 42%,#303b4028 67%,#ffffff55 83%,transparent 100%),
+  repeating-linear-gradient(0deg,#ffffff30 0px,#ffffff30 1px,#53606725 2px,#53606725 3px),
+  linear-gradient(180deg,#ffffff 0%,#e2e7e9 23%,#aab5ba 52%,#e3e7e9 76%,#89969c 100%);
+ background-blend-mode:screen,overlay,normal;
+}
+.knob{
+ background-image:
+  radial-gradient(circle at 30% 23%,#fff 0%,#e7ebed 9%,#b8c2c6 25%,#77848a 48%,#414d53 70%,#1d2529 100%),
+  repeating-conic-gradient(from 0deg,#ffffff18 0deg 1deg,#202a3018 1deg 2deg);
+}
+.step:not(.on){
+ background-image:
+  repeating-linear-gradient(0deg,#ffffff1b 0px,#ffffff1b 1px,#27323822 2px,#27323822 3px),
+  linear-gradient(180deg,#f1f4f5 0%,#cbd2d5 52%,#9da8ad 100%);
+}
 </style>
 </head>
 <body>
