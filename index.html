@@ -1052,6 +1052,54 @@ button.active,.primary,.fill-controls .primary{
 .step.on{background-image:linear-gradient(180deg,#ffc997 0%,#e77e42 48%,#a44925 100%)}
 .instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{background-image:linear-gradient(180deg,#263137,#101719);box-shadow:inset 0 2px 6px #000b,inset 0 1px #647178}
 .display{background-image:linear-gradient(145deg,#0b1113,#253238);border-color:#f0f3f4;box-shadow:inset 0 0 14px #000,0 1px 2px #fff}
+
+
+/* PHOTO-INSPIRED SOFT SILVER HARDWARE — CSS only */
+:root{--ink:#25292c;--muted:#657078;--line:#aeb5b9;--shadow:0 3px 8px #29313722,0 1px 2px #fff9}
+body{background:linear-gradient(145deg,#333a3e,#171c1f 70%,#0d1113);color:#252a2d}
+.machine{background:linear-gradient(145deg,#e6e9ea 0%,#cbd1d4 26%,#b5bdc1 58%,#e0e4e5 100%);border:1px solid #f8f9f9;border-radius:16px;box-shadow:0 18px 45px #0009,inset 0 1px 2px #fff,inset 0 -2px 6px #7d898f;padding:12px}
+.machine:before{inset:5px;border:1px solid #879196;border-radius:11px;box-shadow:inset 0 1px 2px #fff9;opacity:.65}
+header{border-bottom:1px solid #8e999e}
+h1{color:#30383c;text-shadow:0 1px #fff}
+h1 small{color:#69757a}
+.logo{border:2px solid #f5f7f8;background:radial-gradient(circle,#343b3f 0 31%,#aeb7bb 33% 48%,#515c62 50% 56%,#e6eaeb 58% 64%,#8d989d 66%);box-shadow:inset 0 1px 5px #0008,0 2px 4px #0004}
+.module,.sequencer,.instrument{
+ color:#252a2d;background:linear-gradient(145deg,#f0f2f3 0%,#dce1e3 38%,#c4cbce 100%);
+ border:1px solid #f8f9fa;border-radius:11px;
+ box-shadow:0 4px 9px #26323824,0 1px 2px #59656b44,inset 0 1px 1px #fff,inset 0 -1px 2px #9ca6aa;
+}
+.module-title,.seq-head h2,.instrument h3,.track-label{color:#343b3f;text-shadow:0 1px #fff9}
+.module-title small,.note,.status,.fill-note,#fillStatus,footer{color:#667278}
+button{color:#343b3f;background:linear-gradient(180deg,#f9fafb 0%,#e5e9ea 35%,#c6cdd0 75%,#b7c0c4 100%);border:1px solid #929da2;border-radius:8px;box-shadow:0 2px 4px #2632382b,inset 0 1px 1px #fff,inset 0 -1px 1px #8e999e;text-shadow:0 1px #fff;font-weight:600}
+button:active{box-shadow:inset 0 2px 4px #65717855;transform:translateY(1px)}
+button.active,.primary,.fill-controls .primary{color:#fff7f0;background:linear-gradient(180deg,#f3ad78 0%,#dc804a 48%,#bb5d32 100%);border-color:#e9a47a;box-shadow:0 2px 4px #6d3b2544,inset 0 1px 1px #ffdec6;text-shadow:0 1px 2px #71371e}
+.display{background:linear-gradient(145deg,#f6f7f7,#d7dddf);border:1px solid #9aa5aa;border-radius:7px;box-shadow:inset 0 2px 5px #6a747955,0 1px 1px #fff}
+.display strong{color:#303a3e;text-shadow:0 1px #fff}.display span{color:#66747a}
+.knob{border:1px solid #657178;background:radial-gradient(circle at 32% 22%,#fff 0%,#e1e5e6 12%,#b9c1c5 35%,#879298 58%,#515c62 78%,#30393e 100%);box-shadow:0 3px 5px #27323855,inset 0 1px 2px #fff,inset 0 -2px 3px #59646a}
+.knob:before{background:#444e53;box-shadow:0 0 1px #fff}.knob:after{border:1px solid #fff9;opacity:.7}
+.knob-value,.control label{color:#59656a}.tempo-read{color:#343d42;text-shadow:0 1px #fff}
+.pattern-btn.active{background:linear-gradient(#f3ad78,#bb5d32);color:#fff}
+.step{height:34px;background:linear-gradient(180deg,#f5f6f6,#d1d7d9 55%,#bac3c7);border:1px solid #9ca7ac;border-radius:5px;box-shadow:inset 0 1px 2px #fff,0 1px 2px #59656a55}
+.step.on{background:linear-gradient(180deg,#ffc28f,#e78a52 55%,#c66a3c);border-color:#f5b88d;box-shadow:0 1px 5px #d7794c66,inset 0 1px #ffe4d0}
+.step.on:after{background:#fff;opacity:.3}.step.playhead{outline:2px solid #68757b;outline-offset:1px}
+.step.roll.on{background:linear-gradient(#e9edef,#aeb8bc);border-color:#fff}
+.instrument select,.library select,.song select,.fill-controls select,.custom-breaks select{background:linear-gradient(#f7f8f8,#cbd2d5);color:#293237;border:1px solid #98a3a8;border-radius:6px;box-shadow:inset 0 1px 3px #59656a33}
+.song-line,.song-loop-bar{background:linear-gradient(#e5e9ea,#c3cbce);border:1px solid #a1abb0;border-radius:8px;box-shadow:inset 0 1px 3px #6c777c33;color:#293237}
+.song-item{background:linear-gradient(#f4f6f6,#cbd2d5);border:1px solid #9da8ad;color:#30383c}.song-pattern{background:linear-gradient(#ed9c68,#c46539);color:white}.song-repeat{color:#4d595e}
+.producer{background:linear-gradient(#e9edef,#b9c2c6);border:1px solid #a1abb0;color:#30383c;box-shadow:inset 0 1px #fff,0 1px 2px #59656a33}
+.producer.active{background:linear-gradient(#f3ad78,#bb5d32);border-color:#efb18a;color:white}
+.ms{background:linear-gradient(#e8ecee,#b9c2c6);border-color:#9ba6ab;color:#394348}.ms.on.m{background:#b94f3d;color:#fff}.ms.on.s{background:#e8a16c;color:#292f32}
+input[type=range]{accent-color:#c66a3c}
+#soundLab,#scratchDeck{background:linear-gradient(145deg,#e9edef,#c0c9cd 60%,#e0e5e7);color:#283136;border-left:1px solid #fff}
+#soundLab .lab-head,#scratchDeck .lab-head{border-color:#9da8ad}#soundLab h2,#scratchDeck h2,#soundLab .lab-section h3,#scratchDeck .scratch-section h3{color:#354147}
+#soundLab .lab-section,#scratchDeck .scratch-section{background:linear-gradient(145deg,#f3f5f5,#cbd3d6);border:1px solid #f9fafa;border-radius:9px;box-shadow:0 3px 8px #29323822,inset 0 1px #fff;color:#30393e}
+#soundLab .lab-track strong,#soundLab label.lab-control,#scratchDeck .scratch-control{color:#465258}
+#soundLab output,#scratchDeck output,#scratchStatus{color:#a6532d}
+#scratchFader{background:linear-gradient(145deg,#f4f6f6,#b7c1c5);border:1px solid #879399;border-radius:9px;color:#303a3f;box-shadow:inset 0 1px 2px #fff,0 3px 6px #29323833}
+#scratchFader small{color:#59656b}
+#scratchPlate{border-color:#9da8ad}
+.fill-lab{border-color:#9ca7ac}
+@media(max-width:560px){.machine{border-radius:12px;padding:8px}.module,.sequencer,.instrument{border-radius:9px}}
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
