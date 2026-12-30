@@ -1443,6 +1443,53 @@ select{
  box-shadow:inset 0 7px 14px #000,inset 0 1px 2px #ffffff38,0 2px 0 #65747b,0 4px 8px #0008 !important;
 }
 
+
+/* SEQUENCER — clear brushed-steel face and crisp foreground */
+.sequencer{
+  background-color:#c4cbd0 !important;
+  background-image:
+    linear-gradient(112deg,transparent 0%,#ffffffa8 13%,transparent 27%,#34414924 48%,#ffffff70 69%,transparent 86%),
+    repeating-linear-gradient(0deg,#ffffff38 0px,#ffffff38 1px,#43515a24 2px,#43515a24 3px),
+    linear-gradient(145deg,#f1f4f5 0%,#cbd2d6 23%,#aeb8bd 48%,#e0e5e7 72%,#9da8ae 100%) !important;
+  border:1px solid #77848b !important;
+  box-shadow:0 4px 0 #737e84,0 8px 16px #20282d55,inset 0 1px 0 #fff,inset 0 -2px 4px #77838a !important;
+  color:#273138 !important;
+  isolation:isolate;
+}
+.sequencer:after{z-index:0 !important;opacity:.075 !important;mix-blend-mode:multiply !important}
+.sequencer > *{position:relative;z-index:1}
+.sequencer .seq-head h2{
+  color:#263139 !important;
+  text-shadow:0 1px 0 #fff,0 -1px 0 #66737a !important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+.sequencer .track-label{
+  color:#263139 !important;
+  text-shadow:0 1px 0 #fff !important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+.sequencer .track-label i{box-shadow:0 0 0 1px #34414966,0 1px 2px #fff8,0 0 5px var(--track) !important}
+.sequencer .step:not(.on){
+  background-image:
+    repeating-linear-gradient(0deg,#ffffff28 0px,#ffffff28 1px,#34414920 2px,#34414920 3px),
+    linear-gradient(180deg,#e9edef 0%,#bdc6ca 48%,#929ea4 100%) !important;
+  border:1px solid #78858c !important;
+  box-shadow:inset 0 1px 0 #fff, inset 0 -2px 3px #68757b66,0 2px 0 #758087 !important;
+}
+.sequencer .step.on{
+  background-image:
+    linear-gradient(180deg,#ffd0a3 0%,#e8894d 52%,#b9552d 100%) !important;
+  border-color:#fff0df !important;
+  box-shadow:inset 0 1px 0 #fff7,0 2px 0 #874126,0 0 7px #d66b3266 !important;
+}
+.sequencer .step.playhead{outline:2px solid #39464d !important;outline-offset:1px}
+.sequencer .track-actions button{
+  -webkit-font-smoothing:antialiased;
+  text-rendering:geometricPrecision;
+}
+
 </style>
 <div id="sfBackdrop"></div>
 <aside id="sfLab" aria-hidden="true">
